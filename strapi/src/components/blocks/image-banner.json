@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_blocks_image_banners",
+  "info": {
+    "displayName": "Image Banner",
+    "icon": "landscape",
+    "description": "Full-width linked image"
+  },
+  "options": {},
+  "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"]
+    },
+    "url": {
+      "type": "string"
+    },
+    "alt": {
+      "type": "string"
+    }
+  }
+}

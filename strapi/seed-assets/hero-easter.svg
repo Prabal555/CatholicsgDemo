@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf3dc"/>
+      <stop offset="0.55" stop-color="#f6e2b8"/>
+      <stop offset="1" stop-color="#eecb8a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.42" r="0.5">
+      <stop offset="0" stop-color="#fff7e0" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#fff7e0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="700" fill="url(#bg)"/>
+  <g stroke="#f0d79a" stroke-width="10" opacity="0.5">
+    <line x1="800" y1="300" x2="800" y2="-40"/>
+    <line x1="800" y1="300" x2="1120" y2="20"/>
+    <line x1="800" y1="300" x2="480" y2="20"/>
+    <line x1="800" y1="300" x2="1240" y2="300"/>
+    <line x1="800" y1="300" x2="360" y2="300"/>
+  </g>
+  <circle cx="800" cy="300" r="260" fill="url(#sun)"/>
+  <g opacity="0.32" fill="#c99b4a">
+    <path d="M120 650 C 60 510, 90 330, 220 210 C 200 370, 210 510, 280 630 Z"/>
+    <path d="M1480 660 C 1540 520, 1510 340, 1380 220 C 1400 380, 1390 520, 1320 640 Z"/>
+  </g>
+  <g fill="#b3801f" opacity="0.7">
+    <rect x="792" y="220" width="16" height="150" rx="5"/>
+    <rect x="760" y="252" width="80" height="16" rx="5"/>
+  </g>
+</svg>

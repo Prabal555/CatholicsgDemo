@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="360" viewBox="0 0 1400 360">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#155e63"/>
+      <stop offset="1" stop-color="#2e9e8f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="360" fill="url(#b)"/>
+  <g fill="#ffffff" opacity="0.9">
+    <circle cx="240" cy="150" r="42"/>
+    <path d="M170 290 a 70 70 0 0 1 140 0 Z"/>
+    <circle cx="380" cy="150" r="42"/>
+    <path d="M310 290 a 70 70 0 0 1 140 0 Z"/>
+  </g>
+  <text x="820" y="165" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="54" font-weight="bold" fill="#ffffff">Get Involved in Our Community</text>
+  <text x="820" y="235" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#d8f3ef">Submit your events and serve with us</text>
+</svg>

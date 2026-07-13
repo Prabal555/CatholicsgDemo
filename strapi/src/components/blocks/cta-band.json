@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_blocks_cta_bands",
+  "info": {
+    "displayName": "CTA Band",
+    "icon": "cursor",
+    "description": "Full-width call-to-action band with background image and buttons"
+  },
+  "options": {},
+  "attributes": {
+    "headline": {
+      "type": "text"
+    },
+    "backgroundImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "buttons": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true
+    }
+  }
+}

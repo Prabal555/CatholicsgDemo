@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_blocks_info_cards",
+  "info": {
+    "displayName": "Info Cards",
+    "icon": "apps",
+    "description": "A row of cards (3-column on desktop)"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "cards": {
+      "type": "component",
+      "component": "shared.card",
+      "repeatable": true
+    }
+  }
+}

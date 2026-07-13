@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_blocks_latest_articles",
+  "info": {
+    "displayName": "Latest Articles Feed",
+    "icon": "bulletList",
+    "description": "Automatically shows the newest published articles"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "default": "Latest Articles"
+    },
+    "count": {
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "max": 12
+    },
+    "category": {
+      "type": "enumeration",
+      "enum": ["All", "Reflection", "News", "Notice"],
+      "default": "All"
+    }
+  }
+}
