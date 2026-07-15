@@ -1,9 +1,9 @@
 {
   "collectionName": "components_blocks_image_banners",
   "info": {
-    "displayName": "Image Banner",
+    "displayName": "Wide Image / Banner",
     "icon": "landscape",
-    "description": "Full-width linked image"
+    "description": "Horizontal image with optional link. Set Design Options → containerWidth to \"full\" for a true edge-to-edge image, or keep \"default\"/\"wide\" for a contained banner."
   },
   "options": {},
   "attributes": {
@@ -18,6 +18,11 @@
     },
     "alt": {
       "type": "string"
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
     }
   }
 }

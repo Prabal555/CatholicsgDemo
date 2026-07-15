@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#ffffff"/>
+  <g transform="translate(300,150)">
+    <ellipse cx="0" cy="0" rx="16" ry="46" fill="#e8a13a"/>
+    <ellipse cx="0" cy="0" rx="46" ry="16" fill="#e8a13a"/>
+    <ellipse cx="0" cy="0" rx="10" ry="34" fill="#ffffff"/>
+    <ellipse cx="0" cy="0" rx="34" ry="10" fill="#ffffff"/>
+    <path d="M -70 -60 Q -10 -80 40 -46 L 28 -30 Q -12 -58 -66 -44 Z" fill="#c81e32"/>
+    <path d="M 70 60 Q 10 80 -40 46 L -28 30 Q 12 58 66 44 Z" fill="#c81e32"/>
+    <path d="M -60 70 Q -80 10 -46 -40 L -30 -28 Q -58 12 -44 66 Z" fill="#e8a13a" opacity="0.85"/>
+  </g>
+  <g fill="#3d3d3d" font-family="Georgia, serif">
+    <text x="40" y="150" font-size="30" font-weight="bold" letter-spacing="1">SINGAPORE</text>
+    <text x="40" y="190" font-size="30" font-weight="bold" letter-spacing="1">ARCHDIOCESAN</text>
+    <text x="40" y="230" font-size="30" font-weight="bold" letter-spacing="1">ASSEMBLY 2025</text>
+    <text x="40" y="262" font-size="13" fill="#c81e32" font-style="italic">With Christ, Building the Kingdom of God</text>
+  </g>
+</svg>

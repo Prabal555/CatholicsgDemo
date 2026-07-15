@@ -1,0 +1,30 @@
+{
+  "collectionName": "components_layout_sections",
+  "info": {
+    "displayName": "Section — multi-column",
+    "icon": "layout",
+    "description": "1–3 column layout. Each column holds a content item: text, image, fact or button."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "columns": {
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 3
+    },
+    "items": {
+      "type": "component",
+      "component": "shared.content-item",
+      "repeatable": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

@@ -1,9 +1,9 @@
 {
   "collectionName": "components_blocks_latest_articles",
   "info": {
-    "displayName": "Latest Articles Feed",
+    "displayName": "Latest Articles Feed (legacy)",
     "icon": "bulletList",
-    "description": "Automatically shows the newest published articles"
+    "description": "Deprecated — use \"Feed — from a collection\" instead. Kept so existing pages keep rendering."
   },
   "options": {},
   "attributes": {

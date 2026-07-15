@@ -63,6 +63,8 @@ const grantPermissions = async (strapi: any, roleType: string, actions: string[]
 const READ_ACTIONS = [
   'api::page.page.find',
   'api::page.page.findOne',
+  'api::episode.episode.find',
+  'api::episode.episode.findOne',
   'api::article.article.find',
   'api::article.article.findOne',
   'api::event.event.find',
@@ -70,6 +72,9 @@ const READ_ACTIONS = [
   'api::job.job.find',
   'api::job.job.findOne',
   'api::global.global.find',
+  'api::event-category.event-category.find',
+  'api::event-tag.event-tag.find',
+  'api::venue.venue.find',
 ];
 
 const SUBMIT_ACTIONS = [
@@ -137,9 +142,33 @@ const buildHomeSections = (imgs: any) => [
       { label: 'Upcoming Events', url: '/events', style: 'primary' },
     ],
   },
-  { __component: 'blocks.latest-articles', heading: 'Latest Notices & Messages', count: 3, category: 'Notice' },
-  { __component: 'blocks.latest-articles', heading: 'Latest Articles', count: 3, category: 'Reflection' },
-  { __component: 'blocks.latest-events', heading: 'Upcoming Events', count: 3 },
+  {
+    __component: 'blocks.collection-feed',
+    heading: 'Latest Notices & Messages',
+    contentType: 'articles',
+    category: 'Notice',
+    count: 3,
+    layout: 'grid',
+    viewAllLink: { label: 'Read more notices and messages', url: '/articles', style: 'plain' },
+  },
+  {
+    __component: 'blocks.collection-feed',
+    heading: 'Latest Articles',
+    contentType: 'articles',
+    category: 'Reflection',
+    count: 3,
+    layout: 'grid',
+    viewAllLink: { label: 'Read more articles', url: '/articles', style: 'plain' },
+    design: { background: 'cream' },
+  },
+  {
+    __component: 'blocks.collection-feed',
+    heading: 'Upcoming Events',
+    contentType: 'events',
+    count: 3,
+    layout: 'list',
+    viewAllLink: { label: 'See all events', url: '/events', style: 'plain' },
+  },
   {
     __component: 'blocks.image-banner',
     image: imgs.community.id,
@@ -191,13 +220,25 @@ const seedOrUpgradeHome = async (strapi: any) => {
   const home = await strapi.documents('api::page.page').findFirst({
     filters: { slug: 'home' },
     status: 'draft',
-    populate: { sections: { on: { 'blocks.hero': { populate: { slides: { populate: '*' } } } } } },
+    populate: {
+      sections: {
+        on: {
+          'blocks.hero': { populate: { slides: { populate: '*' } } },
+          'blocks.collection-feed': { populate: '*' },
+        },
+      },
+    },
   });
   const hero = home?.sections?.find((s: any) => s.__component === 'blocks.hero');
   const firstImg = hero?.slides?.[0]?.image?.name;
+  // Home must also be on the V2 layout (query-driven feeds, not legacy blocks).
+  const hasFeeds = !!home?.sections?.some(
+    (s: any) => s.__component === 'blocks.collection-feed'
+  );
   // Up to date when the hero already uses the intended image set.
   const upToDate =
     !!home &&
+    hasFeeds &&
     !!hero?.slides?.length &&
     (haveReal ? firstImg === REAL_HERO[0] : !REAL_HERO.includes(firstImg));
   if (upToDate) return;
@@ -212,6 +253,634 @@ const seedOrUpgradeHome = async (strapi: any) => {
   });
 };
 
+// Idempotently creates a demo article showcasing an embedded, centre-aligned
+// video. Open it in Strapi to see the in-editor video preview and the alignment
+// toolbar; it renders the video on the public site too. Uses the semantic
+// <figure class="media"><oembed> format so CKEditor round-trips it as a media
+// widget (with the alignment class fed to the MediaAlign plugin).
+const ensureVideoDemoArticle = async (strapi: any) => {
+  const existing = await strapi
+    .documents('api::article.article')
+    .findFirst({ filters: { slug: 'video-embedding-demo' } });
+  if (existing) return;
+
+  const body =
+    '<h2>Embedding &amp; aligning a video</h2>' +
+    '<p>This article demonstrates a video embedded through the rich-text editor. ' +
+    'Open it in Strapi (Content Manager &rarr; Article) to see the video preview ' +
+    'directly in the editor, then select the video to reveal the alignment toolbar ' +
+    '&mdash; Align left, Center, Align right and Full width &mdash; just like images.</p>' +
+    '<figure class="media media-align-center">' +
+    '<oembed url="https://www.youtube.com/watch?v=aqz-KE-bpKQ"></oembed>' +
+    '</figure>' +
+    '<p>The alignment you choose is saved with the content and is reflected here on ' +
+    'the public site. Try switching it to <em>Align left</em> and watch the text wrap ' +
+    'around the video.</p>';
+
+  await strapi.documents('api::article.article').create({
+    data: {
+      title: 'Video Embedding Demo',
+      slug: 'video-embedding-demo',
+      category: 'News',
+      excerpt:
+        'How to embed a video in the rich-text editor and align it left, centre, right or full-width — no HTML required.',
+      body,
+    },
+    status: 'published',
+  });
+  strapi.log.info('Seed: created "Video Embedding Demo" article.');
+};
+
+// Heart-to-Heart sessions as data records (real titles + videos from
+// catholic.sg). Available to any page through the "Feed — from a collection"
+// block; the /heart-to-heart page itself demonstrates the rich-text approach.
+const ensureEpisodes = async (strapi: any) => {
+  // v2 upgrade: earlier seeds used invented sessions — replace them.
+  const stale = await strapi
+    .documents('api::episode.episode')
+    .findFirst({ filters: { slug: 'faith-in-the-workplace' } });
+  if (stale) {
+    const all = await strapi.documents('api::episode.episode').findMany({});
+    for (const e of all) {
+      await strapi.documents('api::episode.episode').delete({ documentId: e.documentId });
+    }
+    strapi.log.info('Seed: removed placeholder episodes.');
+  }
+  const existing = await strapi.documents('api::episode.episode').findFirst();
+  if (existing) return;
+
+  const episodes = [
+    {
+      title: 'Vocation: Not a One-time Decision',
+      slug: 'vocation-not-a-one-time-decision',
+      sessionNumber: 9,
+      videoUrl: 'https://www.youtube.com/watch?v=zyPGTWAM9LU',
+      description: richText([
+        'Most people think a vocation is a one-time choice between marriage and religious life. But what if a vocation is a series of "callings" lasting a lifetime?',
+      ]),
+      resources: [
+        { label: 'What Your Vocation Is Not', url: 'https://www.catholic.sg/what-your-vocation-is-not/', style: 'plain' },
+      ],
+    },
+    {
+      title: 'Life as A Student: Where does God fit in?',
+      slug: 'life-as-a-student-where-does-god-fit-in',
+      sessionNumber: 8,
+      videoUrl: 'https://www.youtube.com/watch?v=TdCqLqIu-qY',
+      description: richText([
+        'Being a student today isn’t easy. Exams, mental health struggles, relationships, expectations — so where is God in all of this?',
+      ]),
+      resources: [
+        { label: 'Office for Young People', url: 'https://www.oyp.org.sg/', style: 'plain' },
+      ],
+    },
+    {
+      title: 'When Love Gets Complicated: Relationships that Differ from the Ideal',
+      slug: 'when-love-gets-complicated',
+      sessionNumber: 7,
+      videoUrl: 'https://www.youtube.com/watch?v=vqFIYnDwbpU',
+      description: richText([
+        'A frank conversation on relationships that differ from the ideal, and how the Church accompanies everyone with truth and compassion.',
+      ]),
+      resources: [],
+    },
+  ];
+  for (const e of episodes) {
+    await strapi.documents('api::episode.episode').create({ data: e, status: 'published' });
+  }
+  strapi.log.info('Seed: created Heart-to-Heart episodes.');
+};
+
+// Creates an editor-composed page, or rebuilds it when `marker` (a string
+// expected somewhere in the current block content) is missing — lets us ship
+// improved page layouts to databases that already seeded the old version.
+const ensurePage = async (strapi: any, slug: string, marker: string, data: any) => {
+  const existing = await strapi.documents('api::page.page').findFirst({
+    filters: { slug },
+    populate: {
+      sections: {
+        on: {
+          'blocks.rich-text': { populate: '*' },
+          'blocks.media-embed': { populate: '*' },
+          'blocks.section-nav': { populate: '*' },
+          'layout.section-break': { populate: '*' },
+          'blocks.image-banner': { populate: '*' },
+          'blocks.link-list': { populate: { groups: { populate: '*' } } },
+          'blocks.info-cards': { populate: { cards: { populate: '*' } } },
+          'blocks.form': { populate: '*' },
+        },
+      },
+    },
+  });
+  if (existing && JSON.stringify(existing.sections ?? []).includes(marker)) return;
+  if (existing) {
+    await strapi.documents('api::page.page').delete({ documentId: existing.documentId });
+    strapi.log.info(`Seed: rebuilding "${slug}" page.`);
+  }
+  await strapi.documents('api::page.page').create({ data, status: 'published' });
+  strapi.log.info(`Seed: created "${slug}" page.`);
+};
+
+/* ---- Heart-to-Heart sessions rendered as pure rich text -----------------
+ * Each session is ONE Rich Text block: heading + video floated left
+ * (CKEditor's media alignment) + wrapping description + resource lists.
+ * No bespoke components — this is exactly what an editor produces in the
+ * CKEditor toolbar (Insert media → Align left).
+ */
+const H2H_SESSIONS: Array<{
+  n: number;
+  title: string;
+  video: string;
+  paragraphs: string[];
+  articles?: Array<[string, string]>;
+  support?: Array<[string, string]>;
+  photos?: string;
+}> = [
+  {
+    n: 9,
+    title: 'Vocation: Not a One-time Decision',
+    video: 'https://www.youtube.com/watch?v=zyPGTWAM9LU',
+    paragraphs: [
+      'Most people think a vocation is a one-time choice between marriage and religious life. But what if a vocation is a series of “callings” lasting a lifetime?',
+      'Join us for a Heart-to-Heart Conversation with Cardinal William Goh as we rediscover what vocation truly means: not just something to “figure out,” but a path to grow in holiness each day.',
+      'Whether you’re still discerning or struggling to live it out, come and be encouraged by how God is calling you now.',
+    ],
+    articles: [
+      ['St. Josemaría Escrivá, Opus Dei, and the Universal Call to Holiness', 'https://www.ncregister.com/commentaries/50th-anniversary-josemaria-escriva-opus-dei'],
+      ['What Your Vocation Is Not', 'https://www.catholic.sg/what-your-vocation-is-not/'],
+      ['Guidance in Confusion: How Do I Know If I Have a Vocation?', 'https://stpaulcenter.com/posts/how-do-i-know-if-i-have-a-vocation-guidance-in-confusion'],
+      ['Discernment is Not About You', 'https://catholicgentleman.com/2024/11/discernment-is-not-about-you/'],
+      ['The 7 Most Common Mistakes You Can Make While Discerning Your Vocation', 'https://www.timglemkowski.com/blog/the-7-most-common-mistakes-you-can-make-while-discerning-your-vocation'],
+      ['What If You Miss Your Vocation?', 'https://aleteia.org/2025/10/19/what-if-you-miss-your-vocation/'],
+      ['Interested in the Priestly and Religious Life? Find Out More', 'https://www.catholic.sg/participate/vocations/'],
+    ],
+    support: [
+      ['CHOICE Singapore', 'https://choice.familylife.sg/'],
+      ['St. Francis Xavier Major Seminary', 'https://seminary.catholic.sg/'],
+    ],
+    photos: 'https://www.flickr.com/photos/catholicsg/albums/72177720334077522/',
+  },
+  {
+    n: 8,
+    title: 'Life as A Student: Where does God fit in?',
+    video: 'https://www.youtube.com/watch?v=TdCqLqIu-qY',
+    paragraphs: [
+      'Being a student today isn’t easy.',
+      'Exams, mental health struggles, relationships, expectations — sometimes it feels like we’re just trying to keep up, let alone thrive.',
+      'So where is God in all of this? Does faith actually help when life gets stressful and confusing?',
+    ],
+    articles: [
+      ['Overwhelmed by the Stress of Life? Here’s a Way to Find God in It', 'https://thejesuitpost.org/2022/07/overwhelmed-by-the-stress-of-life-heres-a-way-to-find-god-in-it/'],
+      ['Living Your Faith in the Everyday', 'https://lifeteen.com/living-faith-everyday/'],
+      ['Evangelize, Young People!', 'https://www.ncregister.com/features/evangelize-young-people'],
+      ['Discerning a Vocation: A Young Woman’s Journey to Find Her Calling', 'https://bustedhalo.com/ministry-resources/discerning-a-vocation-a-young-womans-journey-to-find-her-calling/'],
+    ],
+    support: [
+      ['Office for Young People — for youths (17–35) searching for a community', 'https://www.oyp.org.sg/'],
+      ['Choice Singapore — retreats tailored for youths (18–40)', 'https://choice.familylife.sg/'],
+    ],
+    photos: 'https://www.flickr.com/photos/catholicsg/albums/72177720332180436/',
+  },
+  {
+    n: 7,
+    title: 'When Love Gets Complicated: Relationships that Differ from the Ideal',
+    video: 'https://www.youtube.com/watch?v=vqFIYnDwbpU',
+    paragraphs: [
+      'A frank conversation on relationships that differ from the ideal, and how the Church accompanies everyone with truth and compassion.',
+    ],
+  },
+  {
+    n: 6,
+    title: 'Realities of Parenthood: From Desiring to Raising Children',
+    video: 'https://www.youtube.com/watch?v=TpEqhIEL3IU',
+    paragraphs: [
+      'From the longing for children to the daily realities of raising them — a conversation for parents at every stage of the journey.',
+    ],
+  },
+  {
+    n: 5,
+    title: 'Marriage: Relevant? Impossible?',
+    video: 'https://www.youtube.com/watch?v=GBt5PcF3m7E',
+    paragraphs: [
+      'Is lifelong marriage still relevant today — or has it become impossible? Cardinal Goh responds to real questions from couples and singles.',
+    ],
+  },
+  {
+    n: 4,
+    title: 'Hurt and Reconciliation',
+    video: 'https://www.youtube.com/watch?v=_qSibg2HTlo',
+    paragraphs: [
+      'On wounds given and received — within families, within the Church — and the long road of forgiveness and reconciliation.',
+    ],
+  },
+  {
+    n: 3,
+    title: 'I’m a Christian, Now What?',
+    video: 'https://www.youtube.com/watch?v=LNKLVVLnZ_Q',
+    paragraphs: [
+      'Baptism is a beginning, not a finish line. What does it actually look like to live as a disciple after saying yes?',
+    ],
+  },
+  {
+    n: 2,
+    title: 'Next Gen: The Future of the Church',
+    video: 'https://www.youtube.com/watch?v=WStFqBGCbo4',
+    paragraphs: [
+      'Young Catholics share their hopes and frustrations, and Cardinal Goh responds on the future of the Church in Singapore.',
+    ],
+  },
+  {
+    n: 1,
+    title: 'Catholic Church Today: Relevant? Inclusive?',
+    video: 'https://www.youtube.com/watch?v=6q3AbTKxMuM',
+    paragraphs: [
+      'The inaugural conversation: is the Catholic Church today relevant and inclusive? An honest dialogue on the questions many carry quietly.',
+    ],
+  },
+];
+
+// Session body = ONLY the video (aligned left, text wraps) + description.
+// The session title/number live on the Section Break component; resources and
+// albums are their own typed blocks.
+const sessionBodyHtml = (s: (typeof H2H_SESSIONS)[number]) =>
+  `<figure class="media media-align-left"><oembed url="${s.video}"></oembed></figure>` +
+  s.paragraphs.map((p) => `<p>${p}</p>`).join('');
+
+const toLinks = (items: Array<[string, string]>) =>
+  items.map(([label, url]) => ({ label, url, style: 'plain' }));
+
+// The two V2 showcase pages: composed purely from dynamic-zone blocks, no code.
+// Long mixed content (sessions, messages, extra videos) lives in Rich Text
+// blocks — CKEditor handles video embeds + alignment, so no bespoke components.
+const ensureDemoPages = async (strapi: any) => {
+  // Hero: prefer the real banner if it's in the media library (same convention
+  // as the home hero), otherwise the bundled SVG.
+  const realH2hHero = await strapi.db
+    .query('plugin::upload.file')
+    .findOne({ where: { name: 'Heart to Heart hero' } });
+  const h2hHero =
+    realH2hHero ?? (await uploadImageOnce(strapi, 'hero-heart-to-heart.svg', 'Heart to Heart banner'));
+
+  // Placeholder album photos (shared by the session galleries).
+  const albumIds: number[] = [];
+  for (let i = 1; i <= 5; i++) {
+    const f = await uploadImageOnce(strapi, `album-photo-${i}.svg`, `Session album photo ${i}`);
+    albumIds.push(f.id);
+  }
+
+  // Sessions appear newest-first on the page; the Section Nav sorts by
+  // navOrder so the jump menu still reads Session 1 → 9.
+  const sessionBlocks = H2H_SESSIONS.flatMap((s, i) => {
+    const blocks: any[] = [
+      {
+        __component: 'layout.section-break',
+        title: s.title,
+        navLabel: `Session ${s.n}`,
+        navOrder: s.n,
+        showInNav: true,
+        anchorId: `session${s.n}`,
+        background: i % 2 === 0 ? 'cream' : 'none',
+      },
+      {
+        __component: 'blocks.rich-text',
+        content: sessionBodyHtml(s),
+        design: { background: 'none', spacing: 'compact', containerWidth: 'default' },
+      },
+    ];
+    if (s.articles?.length || s.support?.length) {
+      blocks.push({
+        __component: 'blocks.link-list',
+        heading: 'Resources',
+        groups: [
+          ...(s.articles?.length ? [{ title: 'Articles', links: toLinks(s.articles) }] : []),
+          ...(s.support?.length
+            ? [{ title: 'Support Services', links: toLinks(s.support) }]
+            : []),
+        ],
+        design: { spacing: 'compact' },
+      });
+    }
+    if (s.photos) {
+      blocks.push({
+        __component: 'blocks.gallery',
+        images: albumIds,
+        columns: 5,
+        aspectRatio: 'landscape',
+        viewAllLink: { label: 'View full album', url: s.photos, style: 'primary' },
+        design: { spacing: 'compact', alignment: 'center' },
+      });
+    }
+    return blocks;
+  });
+
+  const communityBanner = await uploadImageOnce(strapi, 'banner-community.svg', 'Community banner');
+  await ensurePage(strapi, 'heart-to-heart', 'timglemkowski', {
+    title: 'Heart-to-Heart Conversations',
+    slug: 'heart-to-heart',
+    sections: [
+      { __component: 'blocks.hero', slides: [{ image: h2hHero.id }] },
+      {
+        __component: 'blocks.rich-text',
+        content:
+          '<h2>About Heart-to-Heart Conversations with Cardinal William Goh</h2>' +
+          '<p>This is a unique series of dialogue sessions which offers you the opportunity to connect with His Eminence face-to-face on matters close to your heart. These conversations aim to facilitate open dialogue on themes crucial to our Church and community and provide pastoral guidance.</p>',
+      },
+      {
+        __component: 'blocks.button-group',
+        buttons: [
+          { label: 'YouTube', url: 'https://www.youtube.com/@CatholicSG', style: 'primary' },
+          { label: 'Spotify', url: 'https://open.spotify.com', style: 'primary' },
+        ],
+        design: { alignment: 'center', spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.section-nav',
+        label: 'Jump to a session:',
+        sortBy: 'navOrder',
+        design: { background: 'cream', spacing: 'compact', alignment: 'center' },
+      },
+      ...sessionBlocks,
+      // Full-width horizontal image: Wide Image / Banner block with
+      // Design Options → containerWidth = "full" (edge-to-edge, no gutter).
+      {
+        __component: 'blocks.image-banner',
+        image: communityBanner.id,
+        url: '/account',
+        alt: 'Get involved in our community',
+        design: { containerWidth: 'full', spacing: 'compact' },
+      },
+    ],
+  });
+
+  const assemblyLogo = await uploadImageOnce(strapi, 'assembly-logo.svg', 'Assembly 2025 logo');
+  const iconCalendar = await uploadImageOnce(strapi, 'icon-calendar.svg', 'Calendar icon');
+  const iconChurch = await uploadImageOnce(strapi, 'icon-church.svg', 'Church icon');
+  const iconPeople = await uploadImageOnce(strapi, 'icon-people.svg', 'People icon');
+
+  await ensurePage(strapi, 'assembly2025', '"width":"half"', {
+    title: 'Archdiocesan Assembly 2025',
+    slug: 'assembly2025',
+    sections: [
+      // Preamble = ONE rich-text block, exactly as an editor would author it:
+      // logo image aligned left (text wraps), intro paragraphs, then the
+      // centred "Closing Remarks" heading + video + commentary.
+      {
+        __component: 'blocks.rich-text',
+        content:
+          `<figure class="image image-style-align-left"><img src="${assemblyLogo.url}" alt="Singapore Archdiocesan Assembly 2025"></figure>` +
+          '<h2>“With Christ, Building the Kingdom of God”</h2>' +
+          '<p>The 2025 Archdiocesan Assembly is a continuation of the <a href="/articles">synodal process</a> in our diocese. In particular, it is a follow-on of the 2022 Archdiocesan Assembly to discern the will of God for our Church in Singapore.</p>' +
+          '<p>The theme of the 2025 Assembly is ‘With Christ, Building the Kingdom of God.’ It expresses Jesus’ call for us to participate in his mission of establishing God’s kingdom here and now.</p>' +
+          '<p>The conversations at the 2025 Archdiocesan Assembly will enable the Church to discern and develop the next 10-year Pastoral Plan for the diocese of Singapore.</p>' +
+          '<h2 style="text-align:center;">Closing Remarks by Cardinal William Goh</h2>' +
+          '<figure class="media media-align-center"><oembed url="https://www.youtube.com/watch?v=oiqrLB2XPJU"></oembed></figure>' +
+          '<p>At the close of the 2025 Assembly, Cardinal Goh said that while all pastoral priorities are important, ‘building communities of faith’ and ‘lifelong formation for evangelisation and mission’ will be the focus in the next two to three years. He added that the pastoral priorities would be implemented by a Curia which would be formed after the Assembly.</p>' +
+          '<p>Going forward, the Archdiocesan Assembly would be held every two or three years. The next Assembly would take the form of a two-part programme – an evaluation of this year’s pastoral priorities, followed by an advancement of other important issues for the diocese.</p>',
+        design: { spacing: 'compact', containerWidth: 'default' },
+      },
+      {
+        __component: 'blocks.section-nav',
+        sortBy: 'pageOrder',
+        design: { background: 'cream', spacing: 'compact', alignment: 'center' },
+      },
+
+      // 2 · Assembly report + 2025 highlights video.
+      {
+        __component: 'layout.section-break',
+        title: '2025 Archdiocesan Assembly Report',
+        navLabel: 'Assembly Report',
+        anchorId: 'assembly-report',
+        background: 'cream',
+      },
+      {
+        __component: 'blocks.rich-text',
+        content: richText([
+          'At the Assembly, there was broad support for the proposed pastoral priorities and direction set out in the Schema. Through a sensing survey conducted, 96% of the participants indicated their support and commitment to the pastoral priorities.',
+        ]),
+        design: { spacing: 'compact', containerWidth: 'default' },
+      },
+      {
+        __component: 'blocks.media-embed',
+        heading: '2025 Archdiocesan Assembly Highlights',
+        mediaUrl: 'https://www.youtube.com/watch?v=u9obW1JYahU',
+        design: { alignment: 'center', spacing: 'compact' },
+      },
+
+      // 3 · About: ONE rich-text block (headings, prose, blockquotes) inside
+      // the red-bordered box the original page uses (Design Options → border).
+      {
+        __component: 'layout.section-break',
+        title: 'About the Assembly',
+        navLabel: 'About the Assembly',
+        anchorId: 'about-the-assembly',
+        background: 'none',
+        showInNav: true,
+      },
+      {
+        __component: 'blocks.rich-text',
+        content:
+          '<h3>What is the Archdiocesan Assembly?</h3>' +
+          '<p>It is a gathering of a representative group of Catholics in Singapore to listen, speak and co-discern the will of God for our local Church.</p>' +
+          '<blockquote><p><i>“The diocesan synod is an assembly of selected priests and other members of Christ’s faithful of a particular Church which, for the good of the whole diocesan community, assists the diocesan Bishop”<br>– 1983 Code of Canon Law, Canon 460</i></p></blockquote>' +
+          '<h3>Why is it important?</h3>' +
+          '<p>The Church is the Body of Christ. Through the delegates of the Archdiocesan Assembly, the people of God contribute to the shaping of the pastoral vision of the Church. In so doing, the laity participate in co-responsibility with the clergy in the mission of Christ.</p>' +
+          '<blockquote><p><i>“Christ conferred on the Apostles and their successors the duty of teaching, sanctifying, and ruling in His name and power. But the laity likewise share in the priestly, prophetic, and royal office of Christ and therefore have their own share in the mission of the whole people of God in the Church and in the world.”<br>– Apostolicam Actuositatem</i></p></blockquote>',
+        design: { spacing: 'compact', containerWidth: 'default', border: true },
+      },
+
+      // 4 · Event facts: icon cards (calendar / church / people).
+      {
+        __component: 'layout.section-break',
+        title: '2025 Archdiocesan Assembly',
+        navLabel: 'Event Details',
+        anchorId: 'event-details',
+        background: 'none',
+      },
+      {
+        __component: 'blocks.info-cards',
+        variant: 'icon',
+        cards: [
+          { title: 'Date', text: 'Saturday, 1 March 2025', icon: iconCalendar.id },
+          { title: 'Venue', text: 'St Joseph Institution, 38 Malcolm Road', icon: iconChurch.id },
+          {
+            title: 'Delegates',
+            text: 'Clergy, Religious, Laity who represent our churches, organisations, schools and communities in the Archdiocese.',
+            icon: iconPeople.id,
+          },
+        ],
+        design: { spacing: 'compact' },
+      },
+
+      // 5 · Pastoral message: flowing prose — exactly what rich text is for.
+      {
+        __component: 'layout.section-break',
+        title: 'Pastoral Message for the 2025 Archdiocesan Assembly',
+        navLabel: 'Pastoral Message',
+        anchorId: 'pastoral-message',
+        background: 'none',
+      },
+      {
+        __component: 'blocks.rich-text',
+        content:
+          '<p>My dearest brothers and sisters in Christ,</p>' +
+          '<p>In 2021, the Holy Father Pope Francis invited the entire Church to be involved in the synodal process. It has been a grace-filled journey for us – walking together in spiritual and ecclesial discernment through prayerful dialogue with the Word of God. From our Synodal Conversations and inaugural Archdiocesan Assembly in 2022, we heard many of your hopes and concerns for the Church in Singapore. In 2023, the Archdiocesan Pastoral Council was set up to look more deeply into issues raised at the Assembly. After many and extensive engagement and conversations with different groups of the Church over the course of two years, a schema of the possible directions forward for our Church, has been put forth for discernment by our whole diocese.</p>' +
+          '<p>On 1 March 2025, we head into our second Archdiocesan Assembly during this Jubilee Year of Hope. I am happy to announce the topic of this Assembly: “With Christ, Building the Kingdom of God”. As we continue this journey, it is imperative to keep in mind Jesus’ call to us to participate in his mission of establishing God’s Kingdom.</p>' +
+          '<p>I invite all of you to join me and pray for a Spirit-filled Assembly!</p>' +
+          '<p>Yours devotedly in Christ,<br>H.Em. William Cardinal Goh<br>Archbishop of Singapore<br>5 Feb 2025</p>',
+        design: { spacing: 'compact', containerWidth: 'default' },
+      },
+
+      // 6 · 2022 highlights video.
+      {
+        __component: 'layout.section-break',
+        title: '2022 Archdiocesan Assembly Highlights',
+        navLabel: '2022 Highlights',
+        anchorId: '2022-highlights',
+        background: 'cream',
+      },
+      {
+        __component: 'blocks.media-embed',
+        mediaUrl: 'https://www.youtube.com/watch?v=Iie2jFc8kuM',
+        design: { alignment: 'center', spacing: 'compact' },
+      },
+
+      // 7 · Enquiries form + live events feed.
+      {
+        __component: 'layout.section-break',
+        title: 'Enquiries',
+        navLabel: 'Enquiries',
+        anchorId: 'enquiries',
+        background: 'none',
+      },
+      // Two blocks sharing one horizontal row: Design Options → width "half"
+      // on consecutive blocks packs them into the same grid row.
+      {
+        __component: 'blocks.form',
+        formType: 'enquiry',
+        submitLabel: 'Submit',
+        successMessage: 'Thank you — we have received your enquiry and will be in touch.',
+        design: { spacing: 'compact', width: 'half', background: 'cream' },
+      },
+      {
+        __component: 'blocks.collection-feed',
+        heading: 'Related Events',
+        contentType: 'events',
+        count: 2,
+        layout: 'list',
+        viewAllLink: { label: 'See all events', url: '/events', style: 'plain' },
+        design: { width: 'half' },
+      },
+    ],
+  });
+};
+
+// Event taxonomies + venues (idempotent by unique name), and a one-time
+// upgrade of the flagship seeded event with the full detail set from the
+// real catholic.sg event page (cost, categories, tags, website, venue,
+// organiser details, free-form "Other" rows).
+const ensureEventTaxonomies = async (strapi: any) => {
+  const ensureByName = async (uid: string, data: any) => {
+    const existing = await strapi.documents(uid).findFirst({ filters: { name: data.name } });
+    return existing ?? (await strapi.documents(uid).create({ data }));
+  };
+
+  const categoryNames = [
+    'Courses and Workshops',
+    'Retreats & Programmes',
+    'Talks & Seminars',
+    'Prayer & Worship',
+    'Family & Youth',
+  ];
+  const tagNames = ['discipleship', 'formation', 'leadership', 'prayer', 'family', 'youth'];
+  const venues = [
+    {
+      name: 'Agape Village',
+      address: '7A Lorong 8 Toa Payoh Singapore 319264',
+      googleMapUrl: 'https://maps.google.com/?q=Agape+Village+7A+Lorong+8+Toa+Payoh+Singapore+319264',
+    },
+    {
+      name: 'Church of the Holy Cross',
+      address: '450 Clementi Ave 1, Singapore 129930',
+      googleMapUrl: 'https://maps.google.com/?q=Church+of+the+Holy+Cross+450+Clementi+Ave+1',
+    },
+    {
+      name: 'CANA The Catholic Centre',
+      address: '55 Waterloo Street #02-00, Singapore 187954',
+      googleMapUrl: 'https://maps.google.com/?q=CANA+The+Catholic+Centre+55+Waterloo+Street',
+    },
+  ];
+
+  const cats: Record<string, any> = {};
+  for (const name of categoryNames) {
+    cats[name] = await ensureByName('api::event-category.event-category', { name });
+  }
+  const tags: Record<string, any> = {};
+  for (const name of tagNames) {
+    tags[name] = await ensureByName('api::event-tag.event-tag', { name });
+  }
+  const vens: Record<string, any> = {};
+  for (const v of venues) {
+    vens[v.name] = await ensureByName('api::venue.venue', v);
+  }
+
+  // Upgrade the flagship demo event once (marker: cost not yet set).
+  const flagship = await strapi.documents('api::event.event').findFirst({
+    filters: { slug: 'catholic-leadership-formation-journey' },
+  });
+  if (flagship && !flagship.cost) {
+    await strapi.documents('api::event.event').update({
+      documentId: flagship.documentId,
+      data: {
+        cost: '$1100',
+        website: 'https://catholicleader.sg/elisha-leadership-journey-for-new-emerging-leaders/',
+        categories: {
+          set: [cats['Courses and Workshops'].documentId, cats['Retreats & Programmes'].documentId],
+        },
+        tags: {
+          set: [
+            tags['discipleship'].documentId,
+            tags['formation'].documentId,
+            tags['leadership'].documentId,
+          ],
+        },
+        eventVenue: { set: [vens['Agape Village'].documentId] },
+        organiserPhone: '97323368',
+        organiserEmail: 'enquiry.clc@catholic.org.sg',
+        organiserWebsite: 'https://catholicleader.sg',
+        otherDetails: [
+          { label: 'Event/Registration Contact email', value: 'enquiry.clc@catholic.org.sg' },
+          { label: 'Event/Registration Contact telephone', value: '8987 3193' },
+          { label: 'Registration closing date', value: '31 Dec 2025' },
+        ],
+      },
+    });
+    await strapi.documents('api::event.event').publish({ documentId: flagship.documentId });
+    strapi.log.info('Seed: upgraded flagship event with full details.');
+  }
+};
+
+// Adds nav links for pages that were seeded after the Global was first created.
+const ensureNavLinks = async (strapi: any) => {
+  const g = await strapi.documents('api::global.global').findFirst({ populate: '*' });
+  if (!g) return;
+  const have = (g.navLinks ?? []).map((l: any) => l.url);
+  const wanted = [
+    { label: 'Heart-to-Heart', url: '/heart-to-heart', style: 'plain' },
+    { label: 'Assembly 2025', url: '/assembly2025', style: 'plain' },
+  ].filter((l) => !have.includes(l.url));
+  if (wanted.length === 0) return;
+  await strapi.documents('api::global.global').update({
+    documentId: g.documentId,
+    data: {
+      navLinks: [
+        ...(g.navLinks ?? []).map(({ id, ...rest }: any) => rest),
+        ...wanted,
+      ],
+    },
+  });
+  strapi.log.info('Seed: added Heart-to-Heart / Assembly 2025 nav links.');
+};
+
 export default {
   register() {},
 
@@ -221,10 +890,14 @@ export default {
     registerStageSync(strapi);
 
     // ---- permissions & demo user (idempotent) --------------------------
-    await grantPermissions(strapi, 'public', READ_ACTIONS);
+    // Anyone may submit an enquiry through the public Form block.
+    await grantPermissions(strapi, 'public', [...READ_ACTIONS, 'api::enquiry.enquiry.create']);
     const authRole = await grantPermissions(strapi, 'authenticated', [
       ...READ_ACTIONS,
       ...SUBMIT_ACTIONS,
+      'api::enquiry.enquiry.create',
+      // Submitters may register a new venue while submitting an event.
+      'api::venue.venue.create',
     ]);
 
     const existingUser = await strapi.db
@@ -245,6 +918,13 @@ export default {
 
     // ---- Home page: created on first run, upgraded in place otherwise ---
     await seedOrUpgradeHome(strapi);
+    await ensureVideoDemoArticle(strapi);
+
+    // ---- V2 middle-path content: episodes + composed demo pages ---------
+    await ensureEpisodes(strapi);
+    await ensureDemoPages(strapi);
+    await ensureNavLinks(strapi);
+    await ensureEventTaxonomies(strapi);
 
     // ---- content (only on first run) -----------------------------------
     const globalExists = await strapi.documents('api::global.global').findFirst();

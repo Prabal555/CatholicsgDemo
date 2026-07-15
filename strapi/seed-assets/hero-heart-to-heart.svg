@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b1518"/>
+      <stop offset="1" stop-color="#701722"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <g fill="none" stroke="#c81e32" stroke-width="3" opacity="0.5">
+    <path d="M1180 160 c-30-36-90-30-104 12 c-10 30 8 56 34 78 l70 60 70-60 c26-22 44-48 34-78 c-14-42-74-48-104-12z"/>
+    <path d="M1320 230 c-22-27-68-22-78 9 c-8 22 6 42 25 58 l53 45 53-45 c19-16 33-36 25-58 c-10-31-56-36-78-9z" opacity="0.7"/>
+  </g>
+  <g font-family="Georgia, serif">
+    <text x="120" y="215" font-size="64" font-weight="bold" fill="#ffffff">Heart-to-Heart</text>
+    <text x="120" y="285" font-size="64" font-weight="bold" fill="#f0d9a0">Conversations</text>
+    <text x="120" y="345" font-size="24" fill="#e8e2d8" font-style="italic">with Cardinal William Goh</text>
+  </g>
+</svg>

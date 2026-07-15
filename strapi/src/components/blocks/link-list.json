@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_blocks_link_lists",
+  "info": {
+    "displayName": "Link List",
+    "icon": "bulletList",
+    "description": "Grouped lists of internal or external links (resources, related reading, services). External links open in a new tab automatically."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "default": "Resources"
+    },
+    "groups": {
+      "type": "component",
+      "component": "shared.link-group",
+      "repeatable": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

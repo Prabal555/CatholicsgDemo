@@ -40,13 +40,53 @@
     "address": {
       "type": "string"
     },
+    "eventVenue": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::venue.venue",
+      "inversedBy": "events"
+    },
+    "cost": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "categories": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::event-category.event-category",
+      "inversedBy": "events"
+    },
+    "tags": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::event-tag.event-tag",
+      "inversedBy": "events"
+    },
     "flyer": {
       "type": "media",
       "multiple": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "organizerName": {
       "type": "string"
+    },
+    "organiserPhone": {
+      "type": "string"
+    },
+    "organiserEmail": {
+      "type": "email"
+    },
+    "organiserWebsite": {
+      "type": "string"
+    },
+    "otherDetails": {
+      "type": "component",
+      "component": "shared.detail-item",
+      "repeatable": true
     },
     "submissionStatus": {
       "type": "enumeration",

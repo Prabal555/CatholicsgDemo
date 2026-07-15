@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_blocks_media_embeds",
+  "info": {
+    "displayName": "Media Embed",
+    "icon": "play",
+    "description": "Embedded YouTube video or Spotify player with an optional heading and caption"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "mediaUrl": {
+      "type": "string",
+      "required": true
+    },
+    "caption": {
+      "type": "text"
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}
