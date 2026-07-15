@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_blocks_quotes",
+  "info": {
+    "displayName": "Quote",
+    "icon": "quote",
+    "description": "Attributed pull-quote (scripture, documents, speeches)"
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "attribution": {
+      "type": "string"
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

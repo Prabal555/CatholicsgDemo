@@ -1,0 +1,35 @@
+{
+  "kind": "collectionType",
+  "collectionName": "enquiries",
+  "info": {
+    "singularName": "enquiry",
+    "pluralName": "enquiries",
+    "displayName": "Enquiry",
+    "description": "Enquiries submitted through the public site's Form block. Admins are notified by email on each submission."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "message": {
+      "type": "text",
+      "required": true
+    },
+    "sourcePage": {
+      "type": "string"
+    },
+    "handled": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

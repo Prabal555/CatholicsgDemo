@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_link_groups",
+  "info": {
+    "displayName": "Link Group",
+    "icon": "bulletList",
+    "description": "A titled group of links with optional lead-in text (e.g. Articles, Support Services)"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "leadText": {
+      "type": "text"
+    },
+    "links": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true
+    }
+  }
+}

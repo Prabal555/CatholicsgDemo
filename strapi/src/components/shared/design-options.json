@@ -1,0 +1,40 @@
+{
+  "collectionName": "components_shared_design_options",
+  "info": {
+    "displayName": "Design Options",
+    "icon": "brush",
+    "description": "Appearance settings shared by every block: background, spacing, width, alignment"
+  },
+  "options": {},
+  "attributes": {
+    "background": {
+      "type": "enumeration",
+      "enum": ["none", "cream", "brand", "dark"],
+      "default": "none"
+    },
+    "spacing": {
+      "type": "enumeration",
+      "enum": ["compact", "normal", "spacious"],
+      "default": "normal"
+    },
+    "containerWidth": {
+      "type": "enumeration",
+      "enum": ["narrow", "default", "wide", "full"],
+      "default": "default"
+    },
+    "alignment": {
+      "type": "enumeration",
+      "enum": ["left", "center"],
+      "default": "left"
+    },
+    "border": {
+      "type": "boolean",
+      "default": false
+    },
+    "width": {
+      "type": "enumeration",
+      "enum": ["full", "half", "third", "twoThirds"],
+      "default": "full"
+    }
+  }
+}

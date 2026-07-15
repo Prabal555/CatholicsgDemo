@@ -19,6 +19,11 @@
       "multiple": false,
       "allowedTypes": ["images"]
     },
+    "icon": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
     "link": {
       "type": "component",
       "component": "shared.link",

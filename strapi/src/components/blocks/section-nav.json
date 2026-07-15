@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_blocks_section_navs",
+  "info": {
+    "displayName": "Section Nav",
+    "icon": "link",
+    "description": "Auto-generated jump menu built from this page's Section Breaks. Sort by each break's Nav Order (falls back to page order) or strictly by page order."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "sortBy": {
+      "type": "enumeration",
+      "enum": ["navOrder", "pageOrder"],
+      "default": "navOrder"
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

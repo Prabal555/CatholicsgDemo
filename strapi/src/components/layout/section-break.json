@@ -1,0 +1,35 @@
+{
+  "collectionName": "components_layout_section_breaks",
+  "info": {
+    "displayName": "Section Break",
+    "icon": "expand",
+    "description": "Starts a named page section. Everything below it (until the next Section Break) belongs to this section. The Section Nav block builds the jump menu from these."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "navLabel": {
+      "type": "string"
+    },
+    "navOrder": {
+      "type": "integer",
+      "min": 0
+    },
+    "showInNav": {
+      "type": "boolean",
+      "default": true
+    },
+    "anchorId": {
+      "type": "string",
+      "regex": "^[a-z0-9-]*$"
+    },
+    "background": {
+      "type": "enumeration",
+      "enum": ["none", "cream", "brand", "dark"],
+      "default": "none"
+    }
+  }
+}

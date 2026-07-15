@@ -1,0 +1,40 @@
+{
+  "collectionName": "components_blocks_galleries",
+  "info": {
+    "displayName": "Gallery / Album",
+    "icon": "picture",
+    "description": "Configurable photo grid: choose columns, aspect ratio, and an optional \"view full album\" button"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images"]
+    },
+    "columns": {
+      "type": "integer",
+      "default": 5,
+      "min": 2,
+      "max": 5
+    },
+    "aspectRatio": {
+      "type": "enumeration",
+      "enum": ["landscape", "square", "original"],
+      "default": "landscape"
+    },
+    "viewAllLink": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

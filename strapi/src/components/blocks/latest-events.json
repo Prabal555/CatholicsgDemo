@@ -1,9 +1,9 @@
 {
   "collectionName": "components_blocks_latest_events",
   "info": {
-    "displayName": "Upcoming Events Feed",
+    "displayName": "Upcoming Events Feed (legacy)",
     "icon": "calendar",
-    "description": "Automatically shows upcoming published events"
+    "description": "Deprecated — use \"Feed — from a collection\" instead. Kept so existing pages keep rendering."
   },
   "options": {},
   "attributes": {

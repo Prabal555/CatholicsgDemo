@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_blocks_forms",
+  "info": {
+    "displayName": "Form",
+    "icon": "paperPlane",
+    "description": "Embeds a site form (e.g. Enquiries). The form's fields are fixed per form type; editors choose which form and the confirmation text."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "formType": {
+      "type": "enumeration",
+      "enum": ["enquiry"],
+      "default": "enquiry",
+      "required": true
+    },
+    "submitLabel": {
+      "type": "string",
+      "default": "Submit"
+    },
+    "successMessage": {
+      "type": "text",
+      "default": "Thank you — we have received your enquiry."
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

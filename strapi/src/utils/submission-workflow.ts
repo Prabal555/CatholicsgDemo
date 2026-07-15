@@ -32,7 +32,16 @@ const EVENT_FIELDS = [
   'endDate',
   'venue',
   'address',
+  'eventVenue',
+  'cost',
+  'website',
+  'categories',
+  'tags',
   'organizerName',
+  'organiserPhone',
+  'organiserEmail',
+  'organiserWebsite',
+  'otherDetails',
   'flyer',
 ];
 const JOB_FIELDS = [
@@ -204,7 +213,8 @@ export async function requestArchive(strapi: any, kind: Kind, ctx: any) {
 
 export async function listMine(strapi: any, kind: Kind, ctx: any) {
   const email = ctx.state.user?.email;
-  const populate = kind === 'event' ? ['flyer'] : [];
+  const populate =
+    kind === 'event' ? ['flyer', 'categories', 'tags', 'eventVenue', 'otherDetails'] : [];
   return strapi.documents(UID[kind]).findMany({
     filters: { submitterEmail: { $eq: email } },
     sort: { updatedAt: 'desc' },

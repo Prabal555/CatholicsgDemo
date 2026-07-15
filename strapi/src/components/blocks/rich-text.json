@@ -13,6 +13,11 @@
       "options": {
         "preset": "defaultHtml"
       }
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
     }
   }
 }

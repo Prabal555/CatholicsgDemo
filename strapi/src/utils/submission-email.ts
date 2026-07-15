@@ -63,6 +63,59 @@ const ACTION_COPY: Record<Action, { subject: (l: string, t: string) => string; i
   },
 };
 
+/**
+ * Notifies the admin team when a visitor submits an Enquiry through the
+ * public site's Form block. Same fail-soft contract as event/job emails:
+ * the visitor's submission is never broken by a mail problem.
+ */
+export async function sendEnquiryNotification(strapi: any, entry: any) {
+  try {
+    if (!process.env.SENDGRID_API_KEY) {
+      strapi.log.warn(
+        `[submission-email] SENDGRID_API_KEY not set — skipping enquiry notification from "${entry?.email}".`
+      );
+      return;
+    }
+
+    const recipients = await resolveRecipients(strapi);
+    if (recipients.length === 0) {
+      strapi.log.warn('[submission-email] No admin recipients found — skipping notification.');
+      return;
+    }
+
+    const base = (process.env.STRAPI_ADMIN_URL || 'http://localhost:1337').replace(/\/+$/, '');
+    const deeplink = `${base}/admin/content-manager/collection-types/api::enquiry.enquiry/${entry.documentId}`;
+    const subject = `New enquiry from ${entry.name}`;
+
+    const html = `
+      <div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#333;">
+        <h2 style="color:#c81e32;margin-bottom:4px;">${subject}</h2>
+        <p style="margin-top:0;">A visitor submitted an enquiry through the public website.</p>
+        <table style="border-collapse:collapse;margin:16px 0;">
+          <tr><td style="padding:4px 14px 4px 0;color:#666;">Name</td><td style="padding:4px 0;"><strong>${entry.name}</strong></td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#666;">Email</td><td style="padding:4px 0;"><strong>${entry.email}</strong></td></tr>
+          ${entry.sourcePage ? `<tr><td style="padding:4px 14px 4px 0;color:#666;">Page</td><td style="padding:4px 0;"><strong>${entry.sourcePage}</strong></td></tr>` : ''}
+        </table>
+        <p style="white-space:pre-wrap;border-left:4px solid #c81e32;padding-left:12px;">${entry.message}</p>
+        <p>
+          <a href="${deeplink}"
+             style="display:inline-block;background:#c81e32;color:#fff;text-decoration:none;
+                    padding:12px 22px;border-radius:4px;font-weight:bold;">
+            Open in Strapi &rarr;
+          </a>
+        </p>
+      </div>`;
+
+    const text =
+      `New enquiry from ${entry.name} <${entry.email}>\n\n${entry.message}\n\nOpen it here: ${deeplink}`;
+
+    await strapi.plugin('email').service('email').send({ to: recipients, subject, html, text });
+    strapi.log.info(`[submission-email] Sent enquiry notification to ${recipients.join(', ')}`);
+  } catch (err: any) {
+    strapi.log.error(`[submission-email] Failed to send enquiry notification: ${err?.message || err}`);
+  }
+}
+
 export async function sendSubmissionNotification(
   strapi: any,
   kind: Kind,

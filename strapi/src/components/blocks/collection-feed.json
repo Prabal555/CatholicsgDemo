@@ -1,0 +1,44 @@
+{
+  "collectionName": "components_blocks_collection_feeds",
+  "info": {
+    "displayName": "Feed — from a collection",
+    "icon": "bulletList",
+    "description": "Query-driven feed: pick a content type, optional category and count. Updates itself as entries are published — never hand-curated."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "contentType": {
+      "type": "enumeration",
+      "enum": ["articles", "events", "jobs", "episodes"],
+      "default": "articles",
+      "required": true
+    },
+    "category": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "max": 12
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": ["grid", "list", "showcase"],
+      "default": "grid"
+    },
+    "viewAllLink": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_shared_content_items",
+  "info": {
+    "displayName": "Content Item",
+    "icon": "apps",
+    "description": "One cell inside a multi-column Section: text, image, fact or button"
+  },
+  "options": {},
+  "attributes": {
+    "kind": {
+      "type": "enumeration",
+      "enum": ["text", "image", "fact", "button"],
+      "default": "text",
+      "required": true
+    },
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "customField",
+      "customField": "plugin::ckeditor5.CKEditor",
+      "options": {
+        "preset": "defaultHtml"
+      }
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "link": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false
+    }
+  }
+}

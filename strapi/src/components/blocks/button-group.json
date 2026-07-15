@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_blocks_button_groups",
+  "info": {
+    "displayName": "Buttons",
+    "icon": "cursor",
+    "description": "One or more buttons linking to internal pages or external sites; style each as primary, outline or plain"
+  },
+  "options": {},
+  "attributes": {
+    "buttons": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

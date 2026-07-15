@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_detail_items",
+  "info": {
+    "displayName": "Detail Item",
+    "icon": "bulletList",
+    "description": "A free-form label + value row (e.g. \"Registration closing date\" / \"31 Dec 2025\")"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "value": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

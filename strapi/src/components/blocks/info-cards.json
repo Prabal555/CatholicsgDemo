@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Info Cards",
     "icon": "apps",
-    "description": "A row of cards (3-column on desktop)"
+    "description": "A row of cards (3-column on desktop). Variant \"photo\" = cover image cards; \"icon\" = boxed cards with a circular icon above the title."
   },
   "options": {},
   "attributes": {
@@ -14,6 +14,19 @@
       "type": "component",
       "component": "shared.card",
       "repeatable": true
+    },
+    "variant": {
+      "type": "enumeration",
+      "enum": [
+        "photo",
+        "icon"
+      ],
+      "default": "photo"
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
     }
   }
 }
