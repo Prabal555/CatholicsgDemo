@@ -12,7 +12,7 @@
     },
     "formType": {
       "type": "enumeration",
-      "enum": ["enquiry"],
+      "enum": ["enquiry", "newsletter"],
       "default": "enquiry",
       "required": true
     },

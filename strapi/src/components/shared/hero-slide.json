@@ -8,10 +8,9 @@
   "options": {},
   "attributes": {
     "image": {
-      "type": "media",
-      "multiple": false,
-      "required": true,
-      "allowedTypes": ["images"]
+      "type": "component",
+      "component": "shared.image",
+      "repeatable": false
     },
     "heading": {
       "type": "string"

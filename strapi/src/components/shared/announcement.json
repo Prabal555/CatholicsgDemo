@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_shared_announcements",
+  "info": {
+    "displayName": "Announcement Bar",
+    "icon": "bell",
+    "description": "Site-wide banner shown above the header (service notices, urgent messages)"
+  },
+  "options": {},
+  "attributes": {
+    "active": {
+      "type": "boolean",
+      "default": false
+    },
+    "message": {
+      "type": "string"
+    },
+    "link": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false
+    },
+    "backgroundColor": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color"
+    },
+    "dismissible": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

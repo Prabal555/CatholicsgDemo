@@ -11,14 +11,19 @@
       "type": "text"
     },
     "backgroundImage": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": ["images"]
+      "type": "component",
+      "component": "shared.image",
+      "repeatable": false
     },
     "buttons": {
       "type": "component",
       "component": "shared.link",
       "repeatable": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_shared_file_items",
+  "info": {
+    "displayName": "File Item",
+    "icon": "file",
+    "description": "One downloadable document: title, the file itself, and an optional description"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["files", "images"]
+    },
+    "description": {
+      "type": "text"
+    }
+  }
+}

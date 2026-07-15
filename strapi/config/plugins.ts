@@ -51,6 +51,11 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       },
     },
   },
+  // Native hex colour picker (plugin::color-picker.color) — used by every
+  // block's Design Options "background" field instead of a fixed enum.
+  'color-picker': {
+    enabled: true,
+  },
   upload: {
     config: {
       security: {

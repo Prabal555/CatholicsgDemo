@@ -1,0 +1,30 @@
+{
+  "collectionName": "components_blocks_stats",
+  "info": {
+    "displayName": "Stats / Key Figures",
+    "icon": "grid",
+    "description": "A row of headline numbers (e.g. \"395,000 Catholics · 32 Churches · 5 Districts\")"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "stats": {
+      "type": "component",
+      "component": "shared.stat",
+      "repeatable": true
+    },
+    "columns": {
+      "type": "integer",
+      "default": 3,
+      "min": 2,
+      "max": 4
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

@@ -1,17 +1,24 @@
 {
   "collectionName": "components_blocks_image_banners",
   "info": {
-    "displayName": "Wide Image / Banner",
+    "displayName": "Wide Media Banner",
     "icon": "landscape",
-    "description": "Horizontal image with optional link. Set Design Options → containerWidth to \"full\" for a true edge-to-edge image, or keep \"default\"/\"wide\" for a contained banner."
+    "description": "Horizontal media band: an art-directed image (desktop + optional mobile crop) or a video (URL or uploaded file), with an optional link. Design Options → containerWidth \"full\" makes it edge-to-edge."
   },
   "options": {},
   "attributes": {
     "image": {
+      "type": "component",
+      "component": "shared.image",
+      "repeatable": false
+    },
+    "videoUrl": {
+      "type": "string"
+    },
+    "videoFile": {
       "type": "media",
       "multiple": false,
-      "required": true,
-      "allowedTypes": ["images"]
+      "allowedTypes": ["videos"]
     },
     "url": {
       "type": "string"

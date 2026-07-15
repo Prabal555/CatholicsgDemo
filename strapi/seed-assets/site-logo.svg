@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64">
+  <path d="M28 6 L52 16 V34 C52 48 40 56 28 60 C16 56 4 48 4 34 V16 Z" fill="#8f1526" stroke="#6d0f1c" stroke-width="2"/>
+  <path d="M26 16 h4 v10 h10 v4 h-10 v14 h-4 V30 H16 v-4 h10 Z" fill="#f3d9a4"/>
+  <text x="70" y="28" font-family="Georgia, serif" font-size="17" fill="#3a3a3a" letter-spacing="1">ROMAN CATHOLIC</text>
+  <text x="70" y="50" font-family="Georgia, serif" font-size="19" letter-spacing="1"><tspan fill="#c81e32">ARCHDIOCESE</tspan><tspan fill="#3a3a3a"> of SG</tspan></text>
+</svg>

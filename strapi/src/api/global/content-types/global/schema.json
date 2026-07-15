@@ -17,6 +17,36 @@
       "required": true,
       "default": "Roman Catholic Archdiocese of Singapore"
     },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "logoDark": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "favicon": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "defaultSeo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
+    },
+    "announcement": {
+      "type": "component",
+      "component": "shared.announcement",
+      "repeatable": false
+    },
+    "navItems": {
+      "type": "component",
+      "component": "shared.nav-item",
+      "repeatable": true
+    },
     "navLinks": {
       "type": "component",
       "component": "shared.link",

@@ -17,6 +17,7 @@
   "dependencies": {
     "@_sh/strapi-plugin-ckeditor": "^7.1.1",
     "@strapi/plugin-cloud": "5.50.1",
+    "@strapi/plugin-color-picker": "5.50.1",
     "@strapi/plugin-users-permissions": "5.50.1",
     "@strapi/provider-email-sendgrid": "^5.50.1",
     "@strapi/strapi": "5.50.1",
@@ -39,5 +40,10 @@
   "strapi": {
     "uuid": "1d71b184-d751-4920-8c1e-3a140867536b",
     "installId": "1ec1f222d1da09b48e32b89b9000a4017507f7a7359ed9177978b138ac02d80f"
+  },
+  "comment:overrides": "Force a single copy of CodeMirror — CKEditor and color-picker each pull @strapi/design-system, and duplicate @codemirror/state/view instances break instanceof checks in the admin.",
+  "overrides": {
+    "@codemirror/state": "6.7.1",
+    "@codemirror/view": "6.43.6"
   }
 }

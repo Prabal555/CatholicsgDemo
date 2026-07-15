@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_blocks_downloads",
+  "info": {
+    "displayName": "Downloads / Documents",
+    "icon": "download",
+    "description": "A list of downloadable documents (pastoral letters, guides, forms) with type and size shown automatically"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "files": {
+      "type": "component",
+      "component": "shared.file-item",
+      "repeatable": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

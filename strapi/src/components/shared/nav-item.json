@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_shared_nav_items",
+  "info": {
+    "displayName": "Nav Item",
+    "icon": "bulletList",
+    "description": "A top-level navigation item with an optional dropdown of child links"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "url": {
+      "type": "string"
+    },
+    "highlight": {
+      "type": "boolean",
+      "default": false
+    },
+    "children": {
+      "type": "component",
+      "component": "shared.nav-child",
+      "repeatable": true
+    }
+  }
+}

@@ -26,6 +26,15 @@
       "enum": ["landscape", "square", "original"],
       "default": "landscape"
     },
+    "layout": {
+      "type": "enumeration",
+      "enum": ["grid", "carousel"],
+      "default": "grid"
+    },
+    "lightbox": {
+      "type": "boolean",
+      "default": false
+    },
     "viewAllLink": {
       "type": "component",
       "component": "shared.link",

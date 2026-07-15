@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_blocks_tabs",
+  "info": {
+    "displayName": "Tabs",
+    "icon": "layout",
+    "description": "Tabbed content panels — put alternative views of the same topic behind horizontal tabs"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "panels": {
+      "type": "component",
+      "component": "shared.tab-panel",
+      "repeatable": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

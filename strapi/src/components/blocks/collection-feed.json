@@ -12,7 +12,7 @@
     },
     "contentType": {
       "type": "enumeration",
-      "enum": ["articles", "events", "jobs", "episodes"],
+      "enum": ["articles", "events", "jobs", "episodes", "people"],
       "default": "articles",
       "required": true
     },
@@ -25,9 +25,20 @@
       "min": 1,
       "max": 12
     },
+    "sort": {
+      "type": "enumeration",
+      "enum": ["newest", "oldest", "upcoming"],
+      "default": "newest"
+    },
+    "columns": {
+      "type": "integer",
+      "default": 3,
+      "min": 2,
+      "max": 4
+    },
     "layout": {
       "type": "enumeration",
-      "enum": ["grid", "list", "showcase"],
+      "enum": ["grid", "list", "showcase", "profiles"],
       "default": "grid"
     },
     "viewAllLink": {

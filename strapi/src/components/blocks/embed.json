@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_blocks_embeds",
+  "info": {
+    "displayName": "Embed (iframe)",
+    "icon": "code",
+    "description": "Safely embed an external page by URL (forms, livestreams, maps, Flickr). URL only — no raw HTML."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "required": true
+    },
+    "aspectRatio": {
+      "type": "enumeration",
+      "enum": ["16-9", "4-3", "1-1", "auto"],
+      "default": "16-9"
+    },
+    "height": {
+      "type": "integer",
+      "min": 100,
+      "max": 2000
+    },
+    "caption": {
+      "type": "text"
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

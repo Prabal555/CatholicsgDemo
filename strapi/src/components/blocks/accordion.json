@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_blocks_accordions",
+  "info": {
+    "displayName": "Accordion / FAQ",
+    "icon": "expand",
+    "description": "Expandable question-and-answer rows. Use for FAQs, terms, step-by-step disclosures."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "items": {
+      "type": "component",
+      "component": "shared.accordion-item",
+      "repeatable": true
+    },
+    "allowMultipleOpen": {
+      "type": "boolean",
+      "default": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

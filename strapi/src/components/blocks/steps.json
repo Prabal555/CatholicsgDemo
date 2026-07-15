@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_blocks_steps",
+  "info": {
+    "displayName": "Steps / Journey",
+    "icon": "bulletList",
+    "description": "An ordered process shown as a numbered timeline (vertical) or columns (horizontal) — e.g. the RCIA journey"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "component",
+      "component": "shared.step",
+      "repeatable": true
+    },
+    "orientation": {
+      "type": "enumeration",
+      "enum": ["vertical", "horizontal"],
+      "default": "vertical"
+    },
+    "numbered": {
+      "type": "boolean",
+      "default": true
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

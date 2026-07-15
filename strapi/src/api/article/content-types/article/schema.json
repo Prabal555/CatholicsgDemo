@@ -41,6 +41,11 @@
       "enum": ["Reflection", "News", "Notice"],
       "default": "Reflection",
       "required": true
+    },
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
     }
   }
 }

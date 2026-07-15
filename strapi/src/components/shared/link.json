@@ -3,17 +3,20 @@
   "info": {
     "displayName": "Link",
     "icon": "link",
-    "description": "A label + URL pair used for buttons and navigation"
+    "description": "A label + URL pair used for buttons and navigation. Alternatively pick a Saved Link — it supplies the URL (and the label, unless overridden here) from the central registry."
   },
   "options": {},
   "attributes": {
     "label": {
-      "type": "string",
-      "required": true
+      "type": "string"
     },
     "url": {
-      "type": "string",
-      "required": true
+      "type": "string"
+    },
+    "savedLink": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::link.link"
     },
     "style": {
       "type": "enumeration",

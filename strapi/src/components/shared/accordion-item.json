@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_shared_accordion_items",
+  "info": {
+    "displayName": "Accordion Item",
+    "icon": "expand",
+    "description": "One expandable row: a question/title and its rich-text answer"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "content": {
+      "type": "customField",
+      "customField": "plugin::ckeditor5.CKEditor",
+      "options": {
+        "preset": "defaultHtml"
+      }
+    },
+    "openByDefault": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

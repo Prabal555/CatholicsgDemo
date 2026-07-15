@@ -3,14 +3,36 @@
   "info": {
     "displayName": "Design Options",
     "icon": "brush",
-    "description": "Appearance settings shared by every block: background, spacing, width, alignment"
+    "description": "Appearance settings shared by every block: background colour, spacing, width, alignment. Set a Nav Label to list this block in the page's Section Nav — Section Breaks are only needed to group several blocks under one shared title/background."
   },
   "options": {},
   "attributes": {
-    "background": {
+    "title": {
+      "type": "string"
+    },
+    "navLabel": {
+      "type": "string"
+    },
+    "anchorId": {
+      "type": "string",
+      "regex": "^[a-z0-9-]*$"
+    },
+    "navOrder": {
+      "type": "integer",
+      "min": 0
+    },
+    "backgroundColor": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color"
+    },
+    "transparent": {
+      "type": "boolean",
+      "default": false
+    },
+    "backgroundText": {
       "type": "enumeration",
-      "enum": ["none", "cream", "brand", "dark"],
-      "default": "none"
+      "enum": ["auto", "light", "dark"],
+      "default": "auto"
     },
     "spacing": {
       "type": "enumeration",
@@ -31,7 +53,7 @@
       "type": "boolean",
       "default": false
     },
-    "width": {
+    "columnWidth": {
       "type": "enumeration",
       "enum": ["full", "half", "third", "twoThirds"],
       "default": "full"

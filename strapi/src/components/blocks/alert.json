@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_blocks_alerts",
+  "info": {
+    "displayName": "Alert / Notice",
+    "icon": "bell",
+    "description": "A highlighted notice banner (info, warning or urgent) — service suspensions, scam alerts, official notices"
+  },
+  "options": {},
+  "attributes": {
+    "tone": {
+      "type": "enumeration",
+      "enum": ["info", "warning", "urgent"],
+      "default": "info",
+      "required": true
+    },
+    "title": {
+      "type": "string"
+    },
+    "message": {
+      "type": "customField",
+      "customField": "plugin::ckeditor5.CKEditor",
+      "options": {
+        "preset": "defaultHtml"
+      }
+    },
+    "link": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false
+    },
+    "design": {
+      "type": "component",
+      "component": "shared.design-options",
+      "repeatable": false
+    }
+  }
+}

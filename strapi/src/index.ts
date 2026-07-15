@@ -72,6 +72,9 @@ const READ_ACTIONS = [
   'api::job.job.find',
   'api::job.job.findOne',
   'api::global.global.find',
+  'api::person.person.find',
+  'api::link.link.find',
+  'api::person.person.findOne',
   'api::event-category.event-category.find',
   'api::event-tag.event-tag.find',
   'api::venue.venue.find',
@@ -136,7 +139,7 @@ const buildHomeSections = (imgs: any) => [
     __component: 'blocks.cta-band',
     headline:
       'Encounter God through the spirit of prayer and the scripture by reflecting and praying the Word of God daily.',
-    backgroundImage: imgs.cta.id,
+    backgroundImage: { desktop: imgs.cta.id, alt: 'Prayer candle background' },
     buttons: [
       { label: 'Scripture Reflection', url: '/articles', style: 'primary' },
       { label: 'Upcoming Events', url: '/events', style: 'primary' },
@@ -159,7 +162,7 @@ const buildHomeSections = (imgs: any) => [
     count: 3,
     layout: 'grid',
     viewAllLink: { label: 'Read more articles', url: '/articles', style: 'plain' },
-    design: { background: 'cream' },
+    design: { backgroundColor: 'cream' },
   },
   {
     __component: 'blocks.collection-feed',
@@ -171,7 +174,7 @@ const buildHomeSections = (imgs: any) => [
   },
   {
     __component: 'blocks.image-banner',
-    image: imgs.community.id,
+    image: { desktop: imgs.community.id, alt: 'Get involved in our community' },
     url: '/account',
     alt: 'Get involved in our community',
   },
@@ -198,16 +201,16 @@ const seedOrUpgradeHome = async (strapi: any) => {
   if (haveReal) {
     heroTag = 'real';
     // Image-only: the banners already contain their headings/subtitles.
-    heroSlides = realFiles.map((f: any) => ({ image: f.id }));
+    heroSlides = realFiles.map((f: any) => ({ image: { desktop: f.id, alt: f.name } }));
   } else {
     heroTag = 'svg-fallback';
     const heroOrdinary = await uploadImageOnce(strapi, 'hero-ordinary-time.svg', 'Ordinary Time banner');
     const heroAdvent = await uploadImageOnce(strapi, 'hero-advent.svg', 'Advent banner');
     const heroEaster = await uploadImageOnce(strapi, 'hero-easter.svg', 'Easter banner');
     heroSlides = [
-      { image: heroOrdinary.id, heading: 'Ordinary Time', subheading: 'How great is your name, O Lord our God, through all the earth!', cta: { label: 'Upcoming Events', url: '/events', style: 'primary' } },
-      { image: heroAdvent.id, heading: 'Come, Lord Jesus', subheading: 'Prepare the way of the Lord in your heart this season of grace.', cta: { label: 'Scripture Reflection', url: '/articles', style: 'primary' } },
-      { image: heroEaster.id, heading: 'He is Risen', subheading: 'Rejoice, for Christ has conquered death. Alleluia!', cta: { label: 'Read Reflections', url: '/articles', style: 'primary' } },
+      { image: { desktop: heroOrdinary.id, alt: 'Ordinary Time banner' }, heading: 'Ordinary Time', subheading: 'How great is your name, O Lord our God, through all the earth!', cta: { label: 'Upcoming Events', url: '/events', style: 'primary' } },
+      { image: { desktop: heroAdvent.id, alt: 'Advent banner' }, heading: 'Come, Lord Jesus', subheading: 'Prepare the way of the Lord in your heart this season of grace.', cta: { label: 'Scripture Reflection', url: '/articles', style: 'primary' } },
+      { image: { desktop: heroEaster.id, alt: 'Easter banner' }, heading: 'He is Risen', subheading: 'Rejoice, for Christ has conquered death. Alleluia!', cta: { label: 'Read Reflections', url: '/articles', style: 'primary' } },
     ];
   }
 
@@ -223,22 +226,32 @@ const seedOrUpgradeHome = async (strapi: any) => {
     populate: {
       sections: {
         on: {
-          'blocks.hero': { populate: { slides: { populate: '*' } } },
+          'blocks.hero': { populate: { slides: { populate: { image: { populate: '*' } } } } },
           'blocks.collection-feed': { populate: '*' },
         },
       },
     },
   });
   const hero = home?.sections?.find((s: any) => s.__component === 'blocks.hero');
-  const firstImg = hero?.slides?.[0]?.image?.name;
+  // shared.image shape; pages built before the switch have no nested desktop
+  // and therefore rebuild automatically.
+  const firstImg = hero?.slides?.[0]?.image?.desktop?.name;
   // Home must also be on the V2 layout (query-driven feeds, not legacy blocks).
   const hasFeeds = !!home?.sections?.some(
     (s: any) => s.__component === 'blocks.collection-feed'
+  );
+  // Design freshness: the background->backgroundColor rename dropped the old
+  // column, so pages built before it lost their cream banding — rebuild when
+  // no feed block carries its backgroundColor any more (the Latest Articles
+  // feed is seeded with cream).
+  const hasDesignColors = !!home?.sections?.some(
+    (s: any) => s.__component === 'blocks.collection-feed' && s.design?.backgroundColor
   );
   // Up to date when the hero already uses the intended image set.
   const upToDate =
     !!home &&
     hasFeeds &&
+    hasDesignColors &&
     !!hero?.slides?.length &&
     (haveReal ? firstImg === REAL_HERO[0] : !REAL_HERO.includes(firstImg));
   if (upToDate) return;
@@ -368,6 +381,17 @@ const ensurePage = async (strapi: any, slug: string, marker: string, data: any) 
           'blocks.link-list': { populate: { groups: { populate: '*' } } },
           'blocks.info-cards': { populate: { cards: { populate: '*' } } },
           'blocks.form': { populate: '*' },
+          'blocks.accordion': { populate: '*' },
+          'blocks.stats': { populate: { stats: { populate: '*' } } },
+          'blocks.steps': { populate: { steps: { populate: '*' } } },
+          'blocks.downloads': { populate: { files: { populate: '*' } } },
+          'blocks.tabs': { populate: '*' },
+          'blocks.alert': { populate: '*' },
+          'blocks.collection-feed': { populate: '*' },
+          'blocks.embed': { populate: '*' },
+          'blocks.gallery': { populate: '*' },
+          'layout.divider': { populate: '*' },
+          'layout.section': { populate: { items: { populate: '*' } } },
         },
       },
     },
@@ -539,12 +563,12 @@ const ensureDemoPages = async (strapi: any) => {
         navOrder: s.n,
         showInNav: true,
         anchorId: `session${s.n}`,
-        background: i % 2 === 0 ? 'cream' : 'none',
+        backgroundColor: i % 2 === 0 ? 'cream' : 'none',
       },
       {
         __component: 'blocks.rich-text',
         content: sessionBodyHtml(s),
-        design: { background: 'none', spacing: 'compact', containerWidth: 'default' },
+        design: { backgroundColor: 'none', spacing: 'compact', containerWidth: 'default' },
       },
     ];
     if (s.articles?.length || s.support?.length) {
@@ -574,11 +598,11 @@ const ensureDemoPages = async (strapi: any) => {
   });
 
   const communityBanner = await uploadImageOnce(strapi, 'banner-community.svg', 'Community banner');
-  await ensurePage(strapi, 'heart-to-heart', 'timglemkowski', {
+  await ensurePage(strapi, 'heart-to-heart', '"backgroundColor":"cream"', {
     title: 'Heart-to-Heart Conversations',
     slug: 'heart-to-heart',
     sections: [
-      { __component: 'blocks.hero', slides: [{ image: h2hHero.id }] },
+      { __component: 'blocks.hero', slides: [{ image: { desktop: h2hHero.id, alt: 'Heart to Heart banner' } }] },
       {
         __component: 'blocks.rich-text',
         content:
@@ -597,14 +621,14 @@ const ensureDemoPages = async (strapi: any) => {
         __component: 'blocks.section-nav',
         label: 'Jump to a session:',
         sortBy: 'navOrder',
-        design: { background: 'cream', spacing: 'compact', alignment: 'center' },
+        design: { backgroundColor: 'cream', spacing: 'compact', alignment: 'center' },
       },
       ...sessionBlocks,
       // Full-width horizontal image: Wide Image / Banner block with
       // Design Options → containerWidth = "full" (edge-to-edge, no gutter).
       {
         __component: 'blocks.image-banner',
-        image: communityBanner.id,
+        image: { desktop: communityBanner.id, alt: 'Community banner' },
         url: '/account',
         alt: 'Get involved in our community',
         design: { containerWidth: 'full', spacing: 'compact' },
@@ -617,7 +641,7 @@ const ensureDemoPages = async (strapi: any) => {
   const iconChurch = await uploadImageOnce(strapi, 'icon-church.svg', 'Church icon');
   const iconPeople = await uploadImageOnce(strapi, 'icon-people.svg', 'People icon');
 
-  await ensurePage(strapi, 'assembly2025', '"width":"half"', {
+  await ensurePage(strapi, 'assembly2025', '"columnWidth":"half"', {
     title: 'Archdiocesan Assembly 2025',
     slug: 'assembly2025',
     sections: [
@@ -641,7 +665,7 @@ const ensureDemoPages = async (strapi: any) => {
       {
         __component: 'blocks.section-nav',
         sortBy: 'pageOrder',
-        design: { background: 'cream', spacing: 'compact', alignment: 'center' },
+        design: { backgroundColor: 'cream', spacing: 'compact', alignment: 'center' },
       },
 
       // 2 · Assembly report + 2025 highlights video.
@@ -650,7 +674,7 @@ const ensureDemoPages = async (strapi: any) => {
         title: '2025 Archdiocesan Assembly Report',
         navLabel: 'Assembly Report',
         anchorId: 'assembly-report',
-        background: 'cream',
+        backgroundColor: 'cream',
       },
       {
         __component: 'blocks.rich-text',
@@ -673,7 +697,7 @@ const ensureDemoPages = async (strapi: any) => {
         title: 'About the Assembly',
         navLabel: 'About the Assembly',
         anchorId: 'about-the-assembly',
-        background: 'none',
+        backgroundColor: 'none',
         showInNav: true,
       },
       {
@@ -694,7 +718,7 @@ const ensureDemoPages = async (strapi: any) => {
         title: '2025 Archdiocesan Assembly',
         navLabel: 'Event Details',
         anchorId: 'event-details',
-        background: 'none',
+        backgroundColor: 'none',
       },
       {
         __component: 'blocks.info-cards',
@@ -717,7 +741,7 @@ const ensureDemoPages = async (strapi: any) => {
         title: 'Pastoral Message for the 2025 Archdiocesan Assembly',
         navLabel: 'Pastoral Message',
         anchorId: 'pastoral-message',
-        background: 'none',
+        backgroundColor: 'none',
       },
       {
         __component: 'blocks.rich-text',
@@ -736,7 +760,7 @@ const ensureDemoPages = async (strapi: any) => {
         title: '2022 Archdiocesan Assembly Highlights',
         navLabel: '2022 Highlights',
         anchorId: '2022-highlights',
-        background: 'cream',
+        backgroundColor: 'cream',
       },
       {
         __component: 'blocks.media-embed',
@@ -750,7 +774,7 @@ const ensureDemoPages = async (strapi: any) => {
         title: 'Enquiries',
         navLabel: 'Enquiries',
         anchorId: 'enquiries',
-        background: 'none',
+        backgroundColor: 'none',
       },
       // Two blocks sharing one horizontal row: Design Options → width "half"
       // on consecutive blocks packs them into the same grid row.
@@ -759,7 +783,7 @@ const ensureDemoPages = async (strapi: any) => {
         formType: 'enquiry',
         submitLabel: 'Submit',
         successMessage: 'Thank you — we have received your enquiry and will be in touch.',
-        design: { spacing: 'compact', width: 'half', background: 'cream' },
+        design: { spacing: 'compact', columnWidth: 'half', backgroundColor: 'cream' },
       },
       {
         __component: 'blocks.collection-feed',
@@ -768,7 +792,7 @@ const ensureDemoPages = async (strapi: any) => {
         count: 2,
         layout: 'list',
         viewAllLink: { label: 'See all events', url: '/events', style: 'plain' },
-        design: { width: 'half' },
+        design: { columnWidth: 'half' },
       },
     ],
   });
@@ -859,6 +883,801 @@ const ensureEventTaxonomies = async (strapi: any) => {
   }
 };
 
+/* ---- People (profiled individuals surfaced via the Feed block) ---------- */
+
+const DEMO_PEOPLE = [
+  {
+    name: 'Cardinal William Goh',
+    slug: 'cardinal-william-goh',
+    role: 'Archbishop of Singapore',
+    order: 1,
+    portrait: 1,
+    bio: [
+      'Cardinal William Goh has served as Archbishop of Singapore since 2013 and was elevated to the College of Cardinals in 2022.',
+      'He leads the Archdiocese in its vision of becoming a vibrant, evangelising and missionary Church.',
+    ],
+  },
+  {
+    name: 'Msgr James Yeo',
+    slug: 'msgr-james-yeo',
+    role: 'Vicar-General',
+    order: 2,
+    portrait: 2,
+    bio: [
+      'An ecclesiology of communion has to discern what it truly means to be inclusive without compromising the truths of the Catholic faith.',
+    ],
+  },
+  {
+    name: 'Msgr Peter Zhang',
+    slug: 'msgr-peter-zhang',
+    role: 'Vicar-General',
+    order: 3,
+    portrait: 3,
+    bio: [
+      'My hope is that we, together as the People of God, discover the signs of the times, discern the Will of God, and cooperate with the Risen Lord to proclaim the Good News.',
+    ],
+  },
+  {
+    name: 'Fr Terence Kesavan',
+    slug: 'fr-terence-kesavan',
+    role: 'Chancellor',
+    order: 4,
+    portrait: 4,
+    bio: [
+      'May the work of the Chancery be a channel of God’s blessings for the Archdiocese and all who serve in it.',
+    ],
+  },
+];
+
+const ensurePeople = async (strapi: any) => {
+  const existing = await strapi
+    .documents('api::person.person')
+    .findFirst({ filters: { slug: DEMO_PEOPLE[0].slug } });
+  if (existing) return;
+  for (const p of DEMO_PEOPLE) {
+    const photo = await uploadImageOnce(strapi, `portrait-${p.portrait}.svg`, `Portrait — ${p.name}`);
+    await strapi.documents('api::person.person').create({
+      data: {
+        name: p.name,
+        slug: p.slug,
+        role: p.role,
+        group: 'Archdiocesan Curia',
+        order: p.order,
+        photo: photo.id,
+        bio: richText(p.bio),
+        links: [],
+      },
+      status: 'published',
+    });
+  }
+  strapi.log.info('Seed: created demo people (Archdiocesan Curia).');
+};
+
+/* ---- i18n: make sure a locale exists ------------------------------------ */
+const ensureLocale = async (strapi: any, code: string, name: string) => {
+  const existing = await strapi.db.query('plugin::i18n.locale').findOne({ where: { code } });
+  if (existing) return;
+  await strapi.db.query('plugin::i18n.locale').create({ data: { code, name } });
+  strapi.log.info(`Seed: created locale ${code} (${name}).`);
+};
+
+/* ---- Saved Links: central registry of reused destinations --------------- */
+const ensureSavedLinks = async (strapi: any) => {
+  const wanted = [
+    { name: 'Donate (GIFT)', url: 'https://catholicfoundation.sg/give/', description: 'Catholic Foundation giving page — referenced by buttons across the site.' },
+    { name: 'CatholicSG WhatsApp Channel', url: 'https://whatsapp.com/channel/catholicsg', description: 'Official WhatsApp channel.' },
+    { name: 'RCIA Journey', url: '/component-showcase#journey', description: 'Internal anchor to the RCIA journey section.' },
+  ];
+  const out: Record<string, any> = {};
+  for (const w of wanted) {
+    let existing = await strapi.documents('api::link.link').findFirst({ filters: { name: w.name } });
+    if (!existing) {
+      existing = await strapi.documents('api::link.link').create({ data: w });
+      strapi.log.info(`Seed: created Saved Link "${w.name}".`);
+    }
+    out[w.name] = existing;
+  }
+  return out;
+};
+
+/* ---- Component Showcase: one page exercising every generic block -------- */
+
+const ensureShowcasePage = async (strapi: any, savedLinks: Record<string, any>) => {
+  const letterDoc = await uploadImageOnce(strapi, 'doc-pastoral-letter.svg', 'Pastoral Letter 2026');
+  const guideDoc = await uploadImageOnce(strapi, 'doc-parish-guide.svg', 'Parish Welcome Guide');
+  const iconChurch = await uploadImageOnce(strapi, 'icon-church.svg', 'Church icon');
+  const iconPeople = await uploadImageOnce(strapi, 'icon-people.svg', 'People icon');
+  const iconCalendar = await uploadImageOnce(strapi, 'icon-calendar.svg', 'Calendar icon');
+  const parishImg = await uploadImageOnce(strapi, 'article-church-history.svg', 'Parish photo');
+  const heroOrdinary = await uploadImageOnce(strapi, 'hero-ordinary-time.svg', 'Ordinary Time banner');
+  const heroEaster = await uploadImageOnce(strapi, 'hero-easter.svg', 'Easter banner');
+  const ctaPrayer = await uploadImageOnce(strapi, 'cta-prayer.svg', 'Prayer candle background');
+  const communityBanner = await uploadImageOnce(strapi, 'banner-community.svg', 'Community banner');
+  const albumIds: number[] = [];
+  for (let i = 1; i <= 5; i++) {
+    const f = await uploadImageOnce(strapi, `album-photo-${i}.svg`, `Session album photo ${i}`);
+    albumIds.push(f.id);
+  }
+
+  await ensurePage(strapi, 'component-showcase', 'showcase-v11', {
+    title: 'Component Showcase',
+    slug: 'component-showcase',
+    seo: {
+      metaTitle: 'Component Showcase — Catholic.sg demo',
+      metaDescription:
+        'A living demo of every generic Strapi block: accordion, stats, steps, profiles, downloads, tabs, embed, gallery and more.',
+      keywords: 'strapi, components, catholic.sg, demo',
+    },
+    sections: [
+      {
+        __component: 'blocks.hero',
+        slides: [
+          {
+            image: { desktop: heroOrdinary.id, mobile: heroEaster.id, alt: 'Ordinary Time banner' },
+            heading: 'Component Showcase',
+            subheading: 'Every dynamic-zone block on one page — composed entirely in the Strapi admin.',
+            cta: { label: 'Explore the blocks', url: '#faq', style: 'primary' },
+          },
+          {
+            image: { desktop: heroEaster.id, alt: 'Easter banner' },
+            heading: 'Hero Carousel',
+            subheading: 'Slide two of the rotating hero banner.',
+            cta: { label: 'See the gallery', url: '#gallery', style: 'outline' },
+          },
+        ],
+      },
+      {
+        __component: 'blocks.alert',
+        tone: 'info',
+        title: 'This is a demonstration page',
+        message: richText([
+          'Every section below is one of the generic blocks available in the page builder — composed entirely in the Strapi admin, no code. Marker: showcase-v11.',
+        ]),
+        link: { label: 'Jump to the RCIA journey', savedLink: savedLinks['RCIA Journey'].id, style: 'plain' },
+        design: { spacing: 'compact' },
+      },
+      {
+        __component: 'layout.divider',
+        style: 'solid',
+        width: 'default',
+        icon: iconChurch.id,
+      },
+      { __component: 'blocks.section-nav', label: 'Jump to:', sortBy: 'pageOrder' },
+
+      {
+        __component: 'blocks.accordion',
+        items: [
+          {
+            title: 'How does God reveal Himself?',
+            content: richText([
+              'God reveals Himself through creation, through Sacred Scripture, and most fully in the person of Jesus Christ.',
+            ]),
+            openByDefault: true,
+          },
+          {
+            title: 'How do I become a Catholic?',
+            content: richText([
+              'Adults join the Church through the Rite of Christian Initiation of Adults (RCIA) — a journey of enquiry, formation and the sacraments. See the journey outlined further down this page.',
+            ]),
+          },
+          {
+            title: 'Do I have to attend Mass every week?',
+            content: richText([
+              'Sundays and holy days of obligation are the heartbeat of Catholic life. If you have been away, you are always welcome home.',
+            ]),
+          },
+          {
+            title: 'Where can I find Mass times?',
+            content: richText([
+              'Every parish publishes its Mass schedule — see the Parish Information tabs below, or visit your nearest church.',
+            ]),
+          },
+        ],
+        allowMultipleOpen: false,
+        design: { title: 'Frequently Asked Questions', navLabel: 'FAQ', anchorId: 'faq', spacing: 'compact' },
+      },
+
+      {
+        __component: 'blocks.stats',
+        stats: [
+          { value: '395,000', label: 'Catholics', icon: iconPeople.id },
+          { value: '32', label: 'Churches', icon: iconChurch.id },
+          { value: '5', label: 'Districts', icon: iconCalendar.id },
+          { value: '1821', label: 'First Mission', icon: null },
+        ],
+        columns: 4,
+        design: { title: 'The Archdiocese at a Glance', navLabel: 'At a Glance', anchorId: 'stats', backgroundColor: '#f3ece0', spacing: 'normal', alignment: 'center' },
+      },
+
+      {
+        __component: 'blocks.steps',
+        steps: [
+          {
+            title: 'Enquiry',
+            text: richText([
+              'Come as you are. Ask questions, meet the community, and explore the faith with no obligation.',
+            ]),
+            link: { label: 'Find an RCIA programme', url: '/component-showcase#faq', style: 'plain' },
+          },
+          {
+            title: 'Catechumenate',
+            text: richText([
+              'A season of formation: walking with sponsors through the Creed, the sacraments and a life of prayer.',
+            ]),
+          },
+          {
+            title: 'Baptism at the Easter Vigil',
+            text: richText([
+              'The sacraments of initiation — Baptism, Confirmation and first Eucharist — celebrated at the Easter Vigil.',
+            ]),
+          },
+          {
+            title: 'Mystagogy & Beyond',
+            text: richText([
+              'Ongoing formation and finding your place of service in the parish community.',
+            ]),
+          },
+        ],
+        orientation: 'vertical',
+        numbered: true,
+        design: { title: 'Becoming Catholic — the Journey', navLabel: 'RCIA Journey', anchorId: 'journey', spacing: 'normal' },
+      },
+
+      {
+        __component: 'blocks.collection-feed',
+        contentType: 'people',
+        category: 'Archdiocesan Curia',
+        count: 4,
+        layout: 'profiles',
+        design: { title: 'Our Shepherds', navLabel: 'Our Shepherds', anchorId: 'people', backgroundColor: '#faf7ef', spacing: 'compact' },
+      },
+
+      {
+        __component: 'blocks.downloads',
+        files: [
+          {
+            title: 'Pastoral Letter 2026',
+            file: letterDoc.id,
+            description: 'The Archbishop’s pastoral letter for the year of mission.',
+          },
+          {
+            title: 'Parish Welcome Guide',
+            file: guideDoc.id,
+            description: 'Everything a newcomer needs to know about parish life.',
+          },
+        ],
+        design: { title: 'Resources & Downloads', navLabel: 'Downloads', anchorId: 'downloads', spacing: 'compact' },
+      },
+
+      {
+        __component: 'blocks.tabs',
+        panels: [
+          {
+            label: 'Mass Times',
+            content: richText([
+              'Weekday Masses: 6.30am and 6.00pm. Sunday Masses: 8.00am, 10.00am (family Mass), 12.00pm and 5.30pm.',
+              'Holy days of obligation follow the Sunday schedule.',
+            ]),
+          },
+          {
+            label: 'Office Hours',
+            content: richText([
+              'The parish office is open Tuesday to Sunday, 9.00am – 6.00pm. Closed on Mondays and public holidays.',
+            ]),
+          },
+          {
+            label: 'Getting Here',
+            content: richText([
+              'Five minutes’ walk from the MRT station; parking is available on Sundays at the adjacent school.',
+            ]),
+          },
+        ],
+        design: { title: 'Parish Information', navLabel: 'Parish Info', anchorId: 'parish-info', backgroundColor: '#edf2f8', spacing: 'compact' },
+      },
+
+      {
+        __component: 'blocks.gallery',
+        heading: 'From our recent gatherings',
+        images: albumIds,
+        columns: 4,
+        aspectRatio: 'landscape',
+        layout: 'carousel',
+        lightbox: true,
+        viewAllLink: { label: 'View full album', url: 'https://www.flickr.com/photos/catholicsg/albums/', style: 'outline' },
+        design: { title: 'Photo Gallery', navLabel: 'Gallery', anchorId: 'gallery', spacing: 'compact' },
+      },
+
+      {
+        __component: 'layout.section',
+        heading: 'Find the Cathedral',
+        columns: 2,
+        ratio: '40-60',
+        items: [
+          {
+            kind: 'image',
+            image: parishImg.id,
+          },
+          {
+            kind: 'text',
+            heading: 'Cathedral of the Good Shepherd',
+            text: richText([
+              'A 40-60 split Section: image on the left, text on the right. Singapore’s oldest Catholic church and the seat of the Archbishop.',
+              '<strong>Address:</strong> A Queen Street, Singapore 188533.',
+            ]),
+            link: { label: 'Plan your visit', url: '#visit', style: 'primary' },
+          },
+        ],
+        design: { title: 'Visit Us', navLabel: 'Visit Us', anchorId: 'visit', backgroundColor: '#faf7ef', spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.embed',
+        heading: 'Location map',
+        url: 'https://www.openstreetmap.org/export/embed.html?bbox=103.849%2C1.294%2C103.855%2C1.298&layer=mapnik',
+        aspectRatio: '16-9',
+        caption: 'Embedded via the Embed (iframe) block — URL only, sandboxed.',
+        design: { backgroundColor: '#faf7ef', spacing: 'compact' },
+      },
+
+      {
+        // The ONLY Section Break on this page — kept because it groups five
+        // blocks under one title; every other section is a single block using
+        // per-block nav fields (Design Options → title/navLabel).
+        __component: 'layout.section-break',
+        title: 'Classic Blocks',
+        navLabel: 'Classic',
+        anchorId: 'classic',
+        backgroundColor: '',
+      },
+      {
+        __component: 'blocks.quote',
+        text: 'Be shepherds with the smell of the sheep — people who live in the midst of their flock.',
+        attribution: 'Pope Francis',
+        design: { spacing: 'compact', columnWidth: 'half', border: true },
+      },
+      {
+        __component: 'blocks.rich-text',
+        content: richText([
+          '<strong>Row packing.</strong> This block and the quote beside it both set Design Options → columnWidth to “half”, so they share one row on desktop and stack on mobile. The quote also demonstrates the “border” option.',
+        ]),
+        design: { spacing: 'compact', columnWidth: 'half' },
+      },
+      {
+        __component: 'blocks.media-embed',
+        heading: 'Media Embed',
+        mediaUrl: 'https://www.youtube.com/watch?v=zyPGTWAM9LU',
+        caption: 'A YouTube player via the Media Embed block.',
+        design: { spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.link-list',
+        heading: 'Link List',
+        groups: [
+          {
+            title: 'On this page',
+            leadText: richText(['<em>Jump straight to the sections of this demo page.</em>']),
+            links: [
+              { label: 'Frequently Asked Questions', url: '#faq', style: 'plain' },
+              { label: 'The RCIA Journey', url: '#journey', style: 'plain' },
+            ],
+          },
+          {
+            title: 'External resources',
+            links: [
+              { label: 'Vatican News', url: 'https://www.vaticannews.va/', style: 'plain' },
+              { label: 'Catholic News Singapore', url: 'https://catholicnews.sg/', style: 'plain' },
+            ],
+          },
+        ],
+        design: { spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.image-banner',
+        image: { desktop: communityBanner.id, alt: 'Community banner' },
+        alt: 'Wide community banner',
+        url: '#classic',
+        design: { spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.image-banner',
+        videoUrl: 'https://www.youtube.com/watch?v=zyPGTWAM9LU',
+        alt: 'Wide video banner (Media Banner with a video URL)',
+        design: { spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.cta-band',
+        headline: 'The CTA Band — a full-width call to action over a background image.',
+        backgroundImage: { desktop: ctaPrayer.id, alt: 'Prayer candle background' },
+        buttons: [
+          { label: 'Get Involved', url: '/account', style: 'primary' },
+          { label: 'Read Articles', url: '/articles', style: 'primary' },
+        ],
+        // Per-block nav: no Section Break needed — a navLabel alone puts this
+        // block in the Section Nav with its own auto-generated anchor.
+        design: { navLabel: 'Get Involved' },
+      },
+
+      {
+        __component: 'blocks.rich-text',
+        content: richText([
+          '<strong>The colour picker in action.</strong> Every block’s Design Options → Background now uses Strapi’s native colour picker (a hex value), not a fixed dropdown. This block sits on a custom <code>#eaf4ff</code>; text colour is auto-derived from the background for legibility (WCAG luminance), with an optional light/dark override.',
+        ]),
+        design: { title: 'Design Options & Colour Picker', navLabel: 'Design', anchorId: 'design', backgroundColor: '#eaf4ff', spacing: 'normal', containerWidth: 'default' },
+      },
+      {
+        __component: 'blocks.button-group',
+        buttons: [
+          { label: 'Primary', url: '#design', style: 'primary' },
+          { label: 'Outline', url: '#design', style: 'outline' },
+          { label: 'Plain', url: '#design', style: 'plain' },
+          // Saved Link demo: no inline URL — label + URL come from the registry.
+          { savedLink: savedLinks['Donate (GIFT)'].id, style: 'outline' },
+        ],
+        design: { backgroundColor: '#f4ecff', alignment: 'center', spacing: 'compact' },
+      },
+      {
+        __component: 'blocks.info-cards',
+        heading: 'Same block, a different colour',
+        variant: 'icon',
+        cards: [
+          { title: 'Pick any colour', text: 'The swatch stores a hex — no fixed palette.', icon: iconChurch.id },
+          { title: 'Auto contrast', text: 'Readable text is chosen for you.', icon: iconPeople.id },
+          { title: 'Per block or section', text: 'Works on Design Options and Section Breaks.', icon: iconCalendar.id },
+        ],
+        design: { backgroundColor: '#fdf2e9', spacing: 'normal' },
+      },
+
+      {
+        __component: 'blocks.collection-feed',
+        heading: 'Our Shepherds — grid layout',
+        contentType: 'people',
+        category: 'Archdiocesan Curia',
+        count: 4,
+        layout: 'grid',
+        design: { title: 'Directory (grid layout)', navLabel: 'Directory', anchorId: 'directory', backgroundColor: '#faf7ef', spacing: 'compact' },
+      },
+
+      {
+        __component: 'blocks.form',
+        heading: 'Join our newsletter',
+        formType: 'newsletter',
+        submitLabel: 'Subscribe',
+        successMessage: 'Welcome aboard — you are on the list.',
+        design: { title: 'Stay Connected', navLabel: 'Newsletter', anchorId: 'newsletter', containerWidth: 'narrow', spacing: 'compact' },
+      },
+    ],
+  });
+
+  // ---- Chinese (zh) localisation of the showcase --------------------------
+  // Same documentId, locale 'zh': media/saved-link relations are reused, all
+  // copy is translated. Rebuilt when its own marker (showcase-zh-v2) is absent.
+  try {
+    await ensureLocale(strapi, 'zh', '中文 (zh)');
+    const showcaseDoc = await strapi
+      .documents('api::page.page')
+      .findFirst({ filters: { slug: 'component-showcase' } });
+    if (!showcaseDoc) return;
+    const existingZh = await strapi.documents('api::page.page').findFirst({
+      locale: 'zh',
+      filters: { documentId: showcaseDoc.documentId },
+      populate: { sections: { on: { 'blocks.alert': { populate: '*' } } } },
+    });
+    if (existingZh && JSON.stringify(existingZh.sections ?? []).includes('showcase-zh-v2')) return;
+
+    await strapi.documents('api::page.page').update({
+      documentId: showcaseDoc.documentId,
+      locale: 'zh',
+      data: {
+        title: '组件展示',
+        slug: 'component-showcase',
+        seo: {
+          metaTitle: '组件展示 — Catholic.sg 演示',
+          metaDescription: '所有通用 Strapi 组件的实时演示：折叠面板、数据统计、步骤、人物、下载、标签页、嵌入、相册等。',
+          keywords: 'strapi, 组件, catholic.sg, 演示',
+        },
+        sections: [
+          {
+            __component: 'blocks.hero',
+            slides: [
+              {
+                image: { desktop: heroOrdinary.id, mobile: heroEaster.id, alt: '常年期横幅' },
+                heading: '组件展示',
+                subheading: '页面构建器中的每个动态区块 — 全部在 Strapi 后台组合完成。',
+                cta: { label: '浏览组件', url: '#faq', style: 'primary' },
+              },
+              {
+                image: { desktop: heroEaster.id, alt: '复活节横幅' },
+                heading: '轮播横幅',
+                subheading: '旋转主视觉的第二张幻灯片。',
+                cta: { label: '查看相册', url: '#gallery', style: 'outline' },
+              },
+            ],
+          },
+          {
+            __component: 'blocks.alert',
+            tone: 'info',
+            title: '这是一个演示页面',
+            message: richText([
+              '以下每个部分都是页面构建器中的通用区块 — 全部在 Strapi 后台组合，无需编写代码。标记：showcase-zh-v2。',
+            ]),
+            link: { label: '跳转到慕道之旅', savedLink: savedLinks['RCIA Journey'].id, style: 'plain' },
+            design: { spacing: 'compact' },
+          },
+          { __component: 'layout.divider', style: 'solid', width: 'default', icon: iconChurch.id },
+          { __component: 'blocks.section-nav', label: '跳转到：', sortBy: 'pageOrder' },
+          {
+            __component: 'blocks.accordion',
+            items: [
+              { title: '天主如何启示自己？', content: richText(['天主藉着创造、圣经，并最圆满地在耶稣基督身上启示自己。']), openByDefault: true },
+              { title: '我如何成为天主教徒？', content: richText(['成人通过成人入门圣事（慕道班 RCIA）加入教会 — 一段探询、培育与圣事的旅程。']) },
+              { title: '每周都必须参加弥撒吗？', content: richText(['主日和当守的瞻礼是天主教徒生活的核心。如果您已离开一段时间，随时欢迎回家。']) },
+              { title: '在哪里查询弥撒时间？', content: richText(['每个堂区都会公布弥撒时间表 — 请参阅下方的堂区资讯，或前往就近的圣堂。']) },
+            ],
+            allowMultipleOpen: false,
+            design: { title: '常见问题', navLabel: '常见问题', anchorId: 'faq', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.stats',
+            stats: [
+              { value: '395,000', label: '教友', icon: iconPeople.id },
+              { value: '32', label: '圣堂', icon: iconChurch.id },
+              { value: '5', label: '牧区', icon: iconCalendar.id },
+              { value: '1821', label: '首次传教', icon: null },
+            ],
+            columns: 4,
+            design: { title: '总教区概览', navLabel: '概览', anchorId: 'stats', backgroundColor: '#f3ece0', spacing: 'normal', alignment: 'center' },
+          },
+          {
+            __component: 'blocks.steps',
+            steps: [
+              { title: '探询', text: richText(['以本来的自己前来。提出问题，认识团体，无须任何承诺地探索信仰。']), link: { label: '寻找慕道班', url: '/component-showcase?lang=zh#faq', style: 'plain' } },
+              { title: '慕道期', text: richText(['培育的时期：在代父母陪伴下学习信经、圣事与祈祷生活。']) },
+              { title: '复活夜领洗', text: richText(['入门圣事 — 圣洗、坚振与初领圣体 — 在复活夜庆典中举行。']) },
+              { title: '释奥期及以后', text: richText(['持续的培育，并在堂区团体中找到您的服务岗位。']) },
+            ],
+            orientation: 'vertical',
+            numbered: true,
+            design: { title: '成为天主教徒 — 信仰之旅', navLabel: '慕道之旅', anchorId: 'journey', spacing: 'normal' },
+          },
+          {
+            __component: 'blocks.collection-feed',
+            contentType: 'people',
+            category: 'Archdiocesan Curia',
+            count: 4,
+            layout: 'profiles',
+            design: { title: '我们的牧者', navLabel: '我们的牧者', anchorId: 'people', backgroundColor: '#faf7ef', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.downloads',
+            files: [
+              { title: '2026 年牧函', file: letterDoc.id, description: '总主教为传教年颁布的牧函。' },
+              { title: '堂区欢迎手册', file: guideDoc.id, description: '新朋友了解堂区生活所需的一切。' },
+            ],
+            design: { title: '资源与下载', navLabel: '下载', anchorId: 'downloads', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.tabs',
+            panels: [
+              { label: '弥撒时间', content: richText(['平日弥撒：早上 6:30 及傍晚 6:00。主日弥撒：上午 8:00、10:00（家庭弥撒）、中午 12:00 及下午 5:30。', '当守瞻礼按主日时间表举行。']) },
+              { label: '办公时间', content: richText(['堂区办公室开放时间：周二至周日上午 9:00 至下午 6:00。周一及公众假期休息。']) },
+              { label: '交通指南', content: richText(['距地铁站步行五分钟；主日可使用毗邻学校的停车场。']) },
+            ],
+            design: { title: '堂区资讯', navLabel: '堂区资讯', anchorId: 'parish-info', backgroundColor: '#edf2f8', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.gallery',
+            heading: '近期聚会掠影',
+            images: albumIds,
+            columns: 4,
+            aspectRatio: 'landscape',
+            layout: 'carousel',
+            lightbox: true,
+            viewAllLink: { label: '查看完整相册', url: 'https://www.flickr.com/photos/catholicsg/albums/', style: 'outline' },
+            design: { title: '照片相册', navLabel: '相册', anchorId: 'gallery', spacing: 'compact' },
+          },
+          {
+            __component: 'layout.section',
+            heading: '寻找主教座堂',
+            columns: 2,
+            ratio: '40-60',
+            items: [
+              { kind: 'image', image: parishImg.id },
+              {
+                kind: 'text',
+                heading: '善牧主教座堂',
+                text: richText(['40-60 分栏布局：左侧图片，右侧文字。新加坡最古老的天主教圣堂，也是总主教的座堂。', '<strong>地址：</strong>A Queen Street, Singapore 188533。']),
+                link: { label: '计划您的到访', url: '#visit', style: 'primary' },
+              },
+            ],
+            design: { title: '欢迎到访', navLabel: '欢迎到访', anchorId: 'visit', backgroundColor: '#faf7ef', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.embed',
+            heading: '位置地图',
+            url: 'https://www.openstreetmap.org/export/embed.html?bbox=103.849%2C1.294%2C103.855%2C1.298&layer=mapnik',
+            aspectRatio: '16-9',
+            caption: '通过嵌入（iframe）区块加载 — 仅限 URL，沙盒隔离。',
+            design: { backgroundColor: '#faf7ef', spacing: 'compact' },
+          },
+          {
+            __component: 'layout.section-break',
+            title: '经典区块',
+            navLabel: '经典区块',
+            anchorId: 'classic',
+            backgroundColor: '',
+          },
+          {
+            __component: 'blocks.quote',
+            text: '牧人应带着羊群的气息 — 生活在羊群中间。',
+            attribution: '教宗方济各',
+            design: { spacing: 'compact', columnWidth: 'half', border: true },
+          },
+          {
+            __component: 'blocks.rich-text',
+            content: richText(['<strong>行排版演示。</strong>本区块与旁边的引言都将“列宽”设为一半，因此在桌面端共享一行，在移动端上下堆叠。引言还演示了“边框”选项。']),
+            design: { spacing: 'compact', columnWidth: 'half' },
+          },
+          {
+            __component: 'blocks.media-embed',
+            heading: '媒体嵌入',
+            mediaUrl: 'https://www.youtube.com/watch?v=zyPGTWAM9LU',
+            caption: '通过媒体嵌入区块加载的 YouTube 播放器。',
+            design: { spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.link-list',
+            heading: '链接列表',
+            groups: [
+              {
+                title: '本页导航',
+                leadText: richText(['<em>直接跳转到本演示页面的各个部分。</em>']),
+                links: [
+                  { label: '常见问题', url: '#faq', style: 'plain' },
+                  { label: '慕道之旅', url: '#journey', style: 'plain' },
+                ],
+              },
+              {
+                title: '外部资源',
+                links: [
+                  { label: '梵蒂冈新闻', url: 'https://www.vaticannews.va/zh.html', style: 'plain' },
+                  { label: '新加坡天主教新闻', url: 'https://catholicnews.sg/', style: 'plain' },
+                ],
+              },
+            ],
+            design: { spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.image-banner',
+            image: { desktop: communityBanner.id, alt: '社区横幅' },
+            alt: '宽幅社区横幅',
+            url: '#classic',
+            design: { spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.image-banner',
+            videoUrl: 'https://www.youtube.com/watch?v=zyPGTWAM9LU',
+            alt: '宽幅视频横幅（使用视频 URL 的媒体横幅）',
+            design: { spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.cta-band',
+            headline: '行动号召横幅 — 背景图片上的全宽呼吁。',
+            backgroundImage: { desktop: ctaPrayer.id, alt: '祈祷烛光背景' },
+            buttons: [
+              { label: '参与其中', url: '/account', style: 'primary' },
+              { label: '阅读文章', url: '/articles', style: 'primary' },
+            ],
+            design: { navLabel: '参与其中' },
+          },
+          {
+            __component: 'blocks.rich-text',
+            content: richText(['<strong>调色板实战。</strong>每个区块的“设计选项 → 背景色”都使用 Strapi 原生调色板（十六进制值），而非固定下拉框。本区块使用自定义 <code>#eaf4ff</code>；文字颜色根据背景自动调整以保证可读性。']),
+            design: { title: '设计选项与调色板', navLabel: '设计', anchorId: 'design', backgroundColor: '#eaf4ff', spacing: 'normal', containerWidth: 'default' },
+          },
+          {
+            __component: 'blocks.button-group',
+            buttons: [
+              { label: '主要按钮', url: '#design', style: 'primary' },
+              { label: '描边按钮', url: '#design', style: 'outline' },
+              { label: '文字按钮', url: '#design', style: 'plain' },
+              { savedLink: savedLinks['Donate (GIFT)'].id, style: 'outline' },
+            ],
+            design: { backgroundColor: '#f4ecff', alignment: 'center', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.info-cards',
+            heading: '同一区块，不同颜色',
+            variant: 'icon',
+            cards: [
+              { title: '任选颜色', text: '色板存储十六进制值 — 没有固定调色板。', icon: iconChurch.id },
+              { title: '自动对比', text: '系统为您选择可读的文字颜色。', icon: iconPeople.id },
+              { title: '区块或章节均可', text: '适用于设计选项和章节分隔。', icon: iconCalendar.id },
+            ],
+            design: { backgroundColor: '#fdf2e9', spacing: 'normal' },
+          },
+          {
+            __component: 'blocks.collection-feed',
+            heading: '我们的牧者 — 网格布局',
+            contentType: 'people',
+            category: 'Archdiocesan Curia',
+            count: 4,
+            layout: 'grid',
+            design: { title: '名录（网格布局）', navLabel: '名录', anchorId: 'directory', backgroundColor: '#faf7ef', spacing: 'compact' },
+          },
+          {
+            __component: 'blocks.form',
+            heading: '订阅我们的通讯',
+            formType: 'newsletter',
+            submitLabel: '订阅',
+            successMessage: '欢迎加入 — 您已成功订阅。',
+            design: { title: '保持联系', navLabel: '订阅通讯', anchorId: 'newsletter', containerWidth: 'narrow', spacing: 'compact' },
+          },
+        ],
+      },
+    });
+    // Publish per-locale explicitly: update({status:'published'}) publishes
+    // across locales and clobbers the en published row with zh data.
+    await strapi.documents('api::page.page').publish({ documentId: showcaseDoc.documentId, locale: 'zh' });
+    await strapi.documents('api::page.page').publish({ documentId: showcaseDoc.documentId, locale: 'en' });
+    strapi.log.info('Seed: created zh localisation of "component-showcase".');
+  } catch (e: any) {
+    strapi.log.warn(`Seed: zh localisation skipped: ${e.message}`);
+  }
+};
+
+/* ---- Global chrome: logo, favicon, SEO defaults, announcement, nested nav */
+const ensureGlobalChrome = async (strapi: any) => {
+  const g = await strapi.documents('api::global.global').findFirst({ populate: '*' });
+  if (!g) return;
+  // Idempotent: only populate the new chrome once (guarded on announcement).
+  if (g.announcement) return;
+
+  const logo = await uploadImageOnce(strapi, 'site-logo.svg', 'Site logo');
+  const favicon = await uploadImageOnce(strapi, 'favicon.svg', 'Site favicon');
+
+  await strapi.documents('api::global.global').update({
+    documentId: g.documentId,
+    data: {
+      logo: logo.id,
+      favicon: favicon.id,
+      defaultSeo: {
+        metaTitle: 'Roman Catholic Archdiocese of Singapore',
+        metaDescription:
+          'A vibrant, evangelising and missionary Church. Prayers, events, articles and resources from the Archdiocese of Singapore.',
+        keywords: 'Catholic, Singapore, Archdiocese, Mass, faith',
+      },
+      announcement: {
+        active: true,
+        message: 'Masses resume at all parishes from 1 August 2026.',
+        link: { label: 'Read the notice', url: '/component-showcase#faq', style: 'plain' },
+        backgroundColor: '#8b1c2c',
+        dismissible: true,
+      },
+      navItems: [
+        { label: 'Home', url: '/' },
+        {
+          label: 'Knowing Our Faith',
+          children: [
+            { label: 'Frequently Asked Questions', url: '/component-showcase#faq' },
+            { label: 'The RCIA Journey', url: '/component-showcase#journey' },
+            { label: 'Our Shepherds', url: '/component-showcase#people' },
+          ],
+        },
+        { label: 'Articles', url: '/articles' },
+        { label: 'Events', url: '/events' },
+        {
+          label: 'Get Involved',
+          children: [
+            { label: 'Work Opportunities', url: '/jobs' },
+            { label: 'Submit an Event', url: '/account' },
+            { label: 'Component Showcase', url: '/component-showcase' },
+          ],
+        },
+      ],
+    },
+  });
+  strapi.log.info('Seed: set global chrome (logo, favicon, SEO, announcement, nested nav).');
+};
+
 // Adds nav links for pages that were seeded after the Global was first created.
 const ensureNavLinks = async (strapi: any) => {
   const g = await strapi.documents('api::global.global').findFirst({ populate: '*' });
@@ -867,6 +1686,7 @@ const ensureNavLinks = async (strapi: any) => {
   const wanted = [
     { label: 'Heart-to-Heart', url: '/heart-to-heart', style: 'plain' },
     { label: 'Assembly 2025', url: '/assembly2025', style: 'plain' },
+    { label: 'Components', url: '/component-showcase', style: 'plain' },
   ].filter((l) => !have.includes(l.url));
   if (wanted.length === 0) return;
   await strapi.documents('api::global.global').update({
@@ -881,10 +1701,46 @@ const ensureNavLinks = async (strapi: any) => {
   strapi.log.info('Seed: added Heart-to-Heart / Assembly 2025 nav links.');
 };
 
+/* ---- one-off column migrations for renamed component fields -------------
+ * Strapi doesn't run destructive migrations, so the old columns survive a
+ * field rename. Copy their values into the new columns once, so existing
+ * content keeps its design settings. Safe to re-run (only fills NULLs).
+ *   design-options: width  -> column_width, background -> background_color
+ *   section-break / announcement: background -> background_color
+ */
+const migrateRenamedColumns = async (strapi: any) => {
+  const knex = strapi.db.connection;
+  const copies: Array<[string, string, string]> = [
+    ['components_shared_design_options', 'width', 'column_width'],
+    ['components_shared_design_options', 'background', 'background_color'],
+    ['components_layout_section_breaks', 'background', 'background_color'],
+    ['components_shared_announcements', 'background', 'background_color'],
+  ];
+  for (const [table, from, to] of copies) {
+    try {
+      const [hasFrom, hasTo] = await Promise.all([
+        knex.schema.hasColumn(table, from),
+        knex.schema.hasColumn(table, to),
+      ]);
+      if (!hasFrom || !hasTo) continue;
+      const updated = await knex(table)
+        .whereNull(to)
+        .whereNotNull(from)
+        .update({ [to]: knex.ref(from) });
+      if (updated > 0) strapi.log.info(`Migration: ${table}.${from} -> ${to} (${updated} rows).`);
+    } catch (e: any) {
+      strapi.log.warn(`Migration skipped for ${table}.${from}: ${e.message}`);
+    }
+  }
+};
+
 export default {
   register() {},
 
   async bootstrap({ strapi }: { strapi: any }) {
+    // ---- renamed-field data migrations (must run before seeds) ----------
+    await migrateRenamedColumns(strapi);
+
     // ---- EE Review Workflows (approval stages) — guarded/no-op on CE ----
     await setupReviewWorkflow(strapi);
     registerStageSync(strapi);
@@ -923,7 +1779,11 @@ export default {
     // ---- V2 middle-path content: episodes + composed demo pages ---------
     await ensureEpisodes(strapi);
     await ensureDemoPages(strapi);
+    await ensurePeople(strapi);
+    const savedLinks = await ensureSavedLinks(strapi);
+    await ensureShowcasePage(strapi, savedLinks);
     await ensureNavLinks(strapi);
+    await ensureGlobalChrome(strapi);
     await ensureEventTaxonomies(strapi);
 
     // ---- content (only on first run) -----------------------------------

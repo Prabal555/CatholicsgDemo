@@ -1,5 +1,45 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface BlocksAccordion extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_accordions';
+  info: {
+    description: 'Expandable question-and-answer rows. Use for FAQs, terms, step-by-step disclosures.';
+    displayName: 'Accordion / FAQ';
+    icon: 'expand';
+  };
+  attributes: {
+    allowMultipleOpen: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<true>;
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    heading: Schema.Attribute.String;
+    items: Schema.Attribute.Component<'shared.accordion-item', true>;
+  };
+}
+
+export interface BlocksAlert extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_alerts';
+  info: {
+    description: 'A highlighted notice banner (info, warning or urgent) \u2014 service suspensions, scam alerts, official notices';
+    displayName: 'Alert / Notice';
+    icon: 'bell';
+  };
+  attributes: {
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    link: Schema.Attribute.Component<'shared.link', false>;
+    message: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'defaultHtml';
+        }
+      >;
+    title: Schema.Attribute.String;
+    tone: Schema.Attribute.Enumeration<['info', 'warning', 'urgent']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'info'>;
+  };
+}
+
 export interface BlocksButtonGroup extends Struct.ComponentSchema {
   collectionName: 'components_blocks_button_groups';
   info: {
@@ -22,8 +62,17 @@ export interface BlocksCollectionFeed extends Struct.ComponentSchema {
   };
   attributes: {
     category: Schema.Attribute.String;
+    columns: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 4;
+          min: 2;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<3>;
     contentType: Schema.Attribute.Enumeration<
-      ['articles', 'events', 'jobs', 'episodes']
+      ['articles', 'events', 'jobs', 'episodes', 'people']
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'articles'>;
@@ -38,8 +87,12 @@ export interface BlocksCollectionFeed extends Struct.ComponentSchema {
       Schema.Attribute.DefaultTo<3>;
     design: Schema.Attribute.Component<'shared.design-options', false>;
     heading: Schema.Attribute.String;
-    layout: Schema.Attribute.Enumeration<['grid', 'list', 'showcase']> &
+    layout: Schema.Attribute.Enumeration<
+      ['grid', 'list', 'showcase', 'profiles']
+    > &
       Schema.Attribute.DefaultTo<'grid'>;
+    sort: Schema.Attribute.Enumeration<['newest', 'oldest', 'upcoming']> &
+      Schema.Attribute.DefaultTo<'newest'>;
     viewAllLink: Schema.Attribute.Component<'shared.link', false>;
   };
 }
@@ -52,9 +105,49 @@ export interface BlocksCtaBand extends Struct.ComponentSchema {
     icon: 'cursor';
   };
   attributes: {
-    backgroundImage: Schema.Attribute.Media<'images'>;
+    backgroundImage: Schema.Attribute.Component<'shared.image', false>;
     buttons: Schema.Attribute.Component<'shared.link', true>;
+    design: Schema.Attribute.Component<'shared.design-options', false>;
     headline: Schema.Attribute.Text;
+  };
+}
+
+export interface BlocksDownloads extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_downloads';
+  info: {
+    description: 'A list of downloadable documents (pastoral letters, guides, forms) with type and size shown automatically';
+    displayName: 'Downloads / Documents';
+    icon: 'download';
+  };
+  attributes: {
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    files: Schema.Attribute.Component<'shared.file-item', true>;
+    heading: Schema.Attribute.String;
+  };
+}
+
+export interface BlocksEmbed extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_embeds';
+  info: {
+    description: 'Safely embed an external page by URL (forms, livestreams, maps, Flickr). URL only \u2014 no raw HTML.';
+    displayName: 'Embed (iframe)';
+    icon: 'code';
+  };
+  attributes: {
+    aspectRatio: Schema.Attribute.Enumeration<['16-9', '4-3', '1-1', 'auto']> &
+      Schema.Attribute.DefaultTo<'16-9'>;
+    caption: Schema.Attribute.Text;
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    heading: Schema.Attribute.String;
+    height: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 2000;
+          min: 100;
+        },
+        number
+      >;
+    url: Schema.Attribute.String & Schema.Attribute.Required;
   };
 }
 
@@ -67,7 +160,7 @@ export interface BlocksForm extends Struct.ComponentSchema {
   };
   attributes: {
     design: Schema.Attribute.Component<'shared.design-options', false>;
-    formType: Schema.Attribute.Enumeration<['enquiry']> &
+    formType: Schema.Attribute.Enumeration<['enquiry', 'newsletter']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'enquiry'>;
     heading: Schema.Attribute.String;
@@ -101,6 +194,9 @@ export interface BlocksGallery extends Struct.ComponentSchema {
     design: Schema.Attribute.Component<'shared.design-options', false>;
     heading: Schema.Attribute.String;
     images: Schema.Attribute.Media<'images', true>;
+    layout: Schema.Attribute.Enumeration<['grid', 'carousel']> &
+      Schema.Attribute.DefaultTo<'grid'>;
+    lightbox: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     viewAllLink: Schema.Attribute.Component<'shared.link', false>;
   };
 }
@@ -108,31 +204,30 @@ export interface BlocksGallery extends Struct.ComponentSchema {
 export interface BlocksHero extends Struct.ComponentSchema {
   collectionName: 'components_blocks_heroes';
   info: {
-    description: 'Full-width rotating hero carousel. Add one or more slides (image + optional heading/subheading/button). The single heading/subheading/backgroundImage fields below are a fallback for a one-image hero.';
+    description: 'Full-width rotating hero carousel. Add one or more slides (image + optional heading/subheading/button); a single slide renders as a static hero.';
     displayName: 'Hero Banner';
     icon: 'picture';
   };
   attributes: {
-    backgroundImage: Schema.Attribute.Media<'images'>;
-    cta: Schema.Attribute.Component<'shared.link', false>;
-    heading: Schema.Attribute.String;
+    design: Schema.Attribute.Component<'shared.design-options', false>;
     slides: Schema.Attribute.Component<'shared.hero-slide', true>;
-    subheading: Schema.Attribute.Text;
   };
 }
 
 export interface BlocksImageBanner extends Struct.ComponentSchema {
   collectionName: 'components_blocks_image_banners';
   info: {
-    description: 'Horizontal image with optional link. Set Design Options \u2192 containerWidth to "full" for a true edge-to-edge image, or keep "default"/"wide" for a contained banner.';
-    displayName: 'Wide Image / Banner';
+    description: 'Horizontal media band: an art-directed image (desktop + optional mobile crop) or a video (URL or uploaded file), with an optional link. Design Options \u2192 containerWidth "full" makes it edge-to-edge.';
+    displayName: 'Wide Media Banner';
     icon: 'landscape';
   };
   attributes: {
     alt: Schema.Attribute.String;
     design: Schema.Attribute.Component<'shared.design-options', false>;
-    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    image: Schema.Attribute.Component<'shared.image', false>;
     url: Schema.Attribute.String;
+    videoFile: Schema.Attribute.Media<'videos'>;
+    videoUrl: Schema.Attribute.String;
   };
 }
 
@@ -149,54 +244,6 @@ export interface BlocksInfoCards extends Struct.ComponentSchema {
     heading: Schema.Attribute.String;
     variant: Schema.Attribute.Enumeration<['photo', 'icon']> &
       Schema.Attribute.DefaultTo<'photo'>;
-  };
-}
-
-export interface BlocksLatestArticles extends Struct.ComponentSchema {
-  collectionName: 'components_blocks_latest_articles';
-  info: {
-    description: 'Deprecated \u2014 use "Feed \u2014 from a collection" instead. Kept so existing pages keep rendering.';
-    displayName: 'Latest Articles Feed (legacy)';
-    icon: 'bulletList';
-  };
-  attributes: {
-    category: Schema.Attribute.Enumeration<
-      ['All', 'Reflection', 'News', 'Notice']
-    > &
-      Schema.Attribute.DefaultTo<'All'>;
-    count: Schema.Attribute.Integer &
-      Schema.Attribute.SetMinMax<
-        {
-          max: 12;
-          min: 1;
-        },
-        number
-      > &
-      Schema.Attribute.DefaultTo<3>;
-    heading: Schema.Attribute.String &
-      Schema.Attribute.DefaultTo<'Latest Articles'>;
-  };
-}
-
-export interface BlocksLatestEvents extends Struct.ComponentSchema {
-  collectionName: 'components_blocks_latest_events';
-  info: {
-    description: 'Deprecated \u2014 use "Feed \u2014 from a collection" instead. Kept so existing pages keep rendering.';
-    displayName: 'Upcoming Events Feed (legacy)';
-    icon: 'calendar';
-  };
-  attributes: {
-    count: Schema.Attribute.Integer &
-      Schema.Attribute.SetMinMax<
-        {
-          max: 12;
-          min: 1;
-        },
-        number
-      > &
-      Schema.Attribute.DefaultTo<3>;
-    heading: Schema.Attribute.String &
-      Schema.Attribute.DefaultTo<'Upcoming Events'>;
   };
 }
 
@@ -277,6 +324,76 @@ export interface BlocksSectionNav extends Struct.ComponentSchema {
   };
 }
 
+export interface BlocksStats extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_stats';
+  info: {
+    description: 'A row of headline numbers (e.g. "395,000 Catholics \u00B7 32 Churches \u00B7 5 Districts")';
+    displayName: 'Stats / Key Figures';
+    icon: 'grid';
+  };
+  attributes: {
+    columns: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 4;
+          min: 2;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<3>;
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    heading: Schema.Attribute.String;
+    stats: Schema.Attribute.Component<'shared.stat', true>;
+  };
+}
+
+export interface BlocksSteps extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_steps';
+  info: {
+    description: 'An ordered process shown as a numbered timeline (vertical) or columns (horizontal) \u2014 e.g. the RCIA journey';
+    displayName: 'Steps / Journey';
+    icon: 'bulletList';
+  };
+  attributes: {
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    heading: Schema.Attribute.String;
+    numbered: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    orientation: Schema.Attribute.Enumeration<['vertical', 'horizontal']> &
+      Schema.Attribute.DefaultTo<'vertical'>;
+    steps: Schema.Attribute.Component<'shared.step', true>;
+  };
+}
+
+export interface BlocksTabs extends Struct.ComponentSchema {
+  collectionName: 'components_blocks_tabs';
+  info: {
+    description: 'Tabbed content panels \u2014 put alternative views of the same topic behind horizontal tabs';
+    displayName: 'Tabs';
+    icon: 'layout';
+  };
+  attributes: {
+    design: Schema.Attribute.Component<'shared.design-options', false>;
+    heading: Schema.Attribute.String;
+    panels: Schema.Attribute.Component<'shared.tab-panel', true>;
+  };
+}
+
+export interface LayoutDivider extends Struct.ComponentSchema {
+  collectionName: 'components_layout_dividers';
+  info: {
+    description: 'A horizontal rule between sections, optionally with a centred icon (e.g. the church motif)';
+    displayName: 'Divider';
+    icon: 'minus';
+  };
+  attributes: {
+    icon: Schema.Attribute.Media<'images'>;
+    style: Schema.Attribute.Enumeration<['solid', 'dashed', 'dotted']> &
+      Schema.Attribute.DefaultTo<'solid'>;
+    width: Schema.Attribute.Enumeration<['narrow', 'default', 'wide']> &
+      Schema.Attribute.DefaultTo<'default'>;
+  };
+}
+
 export interface LayoutSection extends Struct.ComponentSchema {
   collectionName: 'components_layout_sections';
   info: {
@@ -297,6 +414,10 @@ export interface LayoutSection extends Struct.ComponentSchema {
     design: Schema.Attribute.Component<'shared.design-options', false>;
     heading: Schema.Attribute.String;
     items: Schema.Attribute.Component<'shared.content-item', true>;
+    ratio: Schema.Attribute.Enumeration<
+      ['equal', '70-30', '30-70', '60-40', '40-60']
+    > &
+      Schema.Attribute.DefaultTo<'equal'>;
   };
 }
 
@@ -309,10 +430,8 @@ export interface LayoutSectionBreak extends Struct.ComponentSchema {
   };
   attributes: {
     anchorId: Schema.Attribute.String;
-    background: Schema.Attribute.Enumeration<
-      ['none', 'cream', 'brand', 'dark']
-    > &
-      Schema.Attribute.DefaultTo<'none'>;
+    backgroundColor: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'plugin::color-picker.color'>;
     navLabel: Schema.Attribute.String;
     navOrder: Schema.Attribute.Integer &
       Schema.Attribute.SetMinMax<
@@ -323,6 +442,44 @@ export interface LayoutSectionBreak extends Struct.ComponentSchema {
       >;
     showInNav: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     title: Schema.Attribute.String & Schema.Attribute.Required;
+    transparent: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+  };
+}
+
+export interface SharedAccordionItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_accordion_items';
+  info: {
+    description: 'One expandable row: a question/title and its rich-text answer';
+    displayName: 'Accordion Item';
+    icon: 'expand';
+  };
+  attributes: {
+    content: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'defaultHtml';
+        }
+      >;
+    openByDefault: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface SharedAnnouncement extends Struct.ComponentSchema {
+  collectionName: 'components_shared_announcements';
+  info: {
+    description: 'Site-wide banner shown above the header (service notices, urgent messages)';
+    displayName: 'Announcement Bar';
+    icon: 'bell';
+  };
+  attributes: {
+    active: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    backgroundColor: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'plugin::color-picker.color'>;
+    dismissible: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    link: Schema.Attribute.Component<'shared.link', false>;
+    message: Schema.Attribute.String;
   };
 }
 
@@ -369,28 +526,39 @@ export interface SharedContentItem extends Struct.ComponentSchema {
 export interface SharedDesignOptions extends Struct.ComponentSchema {
   collectionName: 'components_shared_design_options';
   info: {
-    description: 'Appearance settings shared by every block: background, spacing, width, alignment';
+    description: "Appearance settings shared by every block: background colour, spacing, width, alignment. Set a Nav Label to list this block in the page's Section Nav \u2014 Section Breaks are only needed to group several blocks under one shared title/background.";
     displayName: 'Design Options';
     icon: 'brush';
   };
   attributes: {
     alignment: Schema.Attribute.Enumeration<['left', 'center']> &
       Schema.Attribute.DefaultTo<'left'>;
-    background: Schema.Attribute.Enumeration<
-      ['none', 'cream', 'brand', 'dark']
-    > &
-      Schema.Attribute.DefaultTo<'none'>;
+    anchorId: Schema.Attribute.String;
+    backgroundColor: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'plugin::color-picker.color'>;
+    backgroundText: Schema.Attribute.Enumeration<['auto', 'light', 'dark']> &
+      Schema.Attribute.DefaultTo<'auto'>;
     border: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    columnWidth: Schema.Attribute.Enumeration<
+      ['full', 'half', 'third', 'twoThirds']
+    > &
+      Schema.Attribute.DefaultTo<'full'>;
     containerWidth: Schema.Attribute.Enumeration<
       ['narrow', 'default', 'wide', 'full']
     > &
       Schema.Attribute.DefaultTo<'default'>;
+    navLabel: Schema.Attribute.String;
+    navOrder: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
     spacing: Schema.Attribute.Enumeration<['compact', 'normal', 'spacious']> &
       Schema.Attribute.DefaultTo<'normal'>;
-    width: Schema.Attribute.Enumeration<
-      ['full', 'half', 'third', 'twoThirds']
-    > &
-      Schema.Attribute.DefaultTo<'full'>;
+    title: Schema.Attribute.String;
+    transparent: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
   };
 }
 
@@ -407,6 +575,21 @@ export interface SharedDetailItem extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedFileItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_file_items';
+  info: {
+    description: 'One downloadable document: title, the file itself, and an optional description';
+    displayName: 'File Item';
+    icon: 'file';
+  };
+  attributes: {
+    description: Schema.Attribute.Text;
+    file: Schema.Attribute.Media<'files' | 'images'> &
+      Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 export interface SharedHeroSlide extends Struct.ComponentSchema {
   collectionName: 'components_shared_hero_slides';
   info: {
@@ -417,23 +600,39 @@ export interface SharedHeroSlide extends Struct.ComponentSchema {
   attributes: {
     cta: Schema.Attribute.Component<'shared.link', false>;
     heading: Schema.Attribute.String;
-    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    image: Schema.Attribute.Component<'shared.image', false>;
     subheading: Schema.Attribute.Text;
+  };
+}
+
+export interface SharedImage extends Struct.ComponentSchema {
+  collectionName: 'components_shared_images';
+  info: {
+    description: 'Art-directed image: the desktop file plus an optional differently-cropped mobile variant, alt text and caption';
+    displayName: 'Image';
+    icon: 'picture';
+  };
+  attributes: {
+    alt: Schema.Attribute.String;
+    caption: Schema.Attribute.String;
+    desktop: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    mobile: Schema.Attribute.Media<'images'>;
   };
 }
 
 export interface SharedLink extends Struct.ComponentSchema {
   collectionName: 'components_shared_links';
   info: {
-    description: 'A label + URL pair used for buttons and navigation';
+    description: 'A label + URL pair used for buttons and navigation. Alternatively pick a Saved Link \u2014 it supplies the URL (and the label, unless overridden here) from the central registry.';
     displayName: 'Link';
     icon: 'link';
   };
   attributes: {
-    label: Schema.Attribute.String & Schema.Attribute.Required;
+    label: Schema.Attribute.String;
+    savedLink: Schema.Attribute.Relation<'oneToOne', 'api::link.link'>;
     style: Schema.Attribute.Enumeration<['primary', 'outline', 'plain']> &
       Schema.Attribute.DefaultTo<'primary'>;
-    url: Schema.Attribute.String & Schema.Attribute.Required;
+    url: Schema.Attribute.String;
   };
 }
 
@@ -445,39 +644,167 @@ export interface SharedLinkGroup extends Struct.ComponentSchema {
     icon: 'bulletList';
   };
   attributes: {
-    leadText: Schema.Attribute.Text;
+    leadText: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'defaultHtml';
+        }
+      >;
     links: Schema.Attribute.Component<'shared.link', true>;
     title: Schema.Attribute.String;
+  };
+}
+
+export interface SharedNavChild extends Struct.ComponentSchema {
+  collectionName: 'components_shared_nav_children';
+  info: {
+    description: 'A second-level dropdown link under a top-level nav item';
+    displayName: 'Nav Child';
+    icon: 'link';
+  };
+  attributes: {
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    url: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface SharedNavItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_nav_items';
+  info: {
+    description: 'A top-level navigation item with an optional dropdown of child links';
+    displayName: 'Nav Item';
+    icon: 'bulletList';
+  };
+  attributes: {
+    children: Schema.Attribute.Component<'shared.nav-child', true>;
+    highlight: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    url: Schema.Attribute.String;
+  };
+}
+
+export interface SharedSeo extends Struct.ComponentSchema {
+  collectionName: 'components_shared_seos';
+  info: {
+    description: "Search-engine and social-sharing metadata. Leave blank to fall back to the entry's title and the site defaults.";
+    displayName: 'SEO';
+    icon: 'search';
+  };
+  attributes: {
+    canonicalURL: Schema.Attribute.String;
+    keywords: Schema.Attribute.Text;
+    metaDescription: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 320;
+      }>;
+    metaTitle: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 70;
+      }>;
+    noFollow: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    noIndex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    ogImage: Schema.Attribute.Media<'images'>;
+  };
+}
+
+export interface SharedStat extends Struct.ComponentSchema {
+  collectionName: 'components_shared_stats';
+  info: {
+    description: 'One key figure: a value (e.g. "395,000+") and its label';
+    displayName: 'Stat';
+    icon: 'grid';
+  };
+  attributes: {
+    icon: Schema.Attribute.Media<'images'>;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    value: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface SharedStep extends Struct.ComponentSchema {
+  collectionName: 'components_shared_steps';
+  info: {
+    description: 'One step of a journey or process: title, rich-text detail, optional icon and link';
+    displayName: 'Step';
+    icon: 'bulletList';
+  };
+  attributes: {
+    icon: Schema.Attribute.Media<'images'>;
+    link: Schema.Attribute.Component<'shared.link', false>;
+    text: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'defaultHtml';
+        }
+      >;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface SharedTabPanel extends Struct.ComponentSchema {
+  collectionName: 'components_shared_tab_panels';
+  info: {
+    description: 'One tab: its label and rich-text panel content';
+    displayName: 'Tab Panel';
+    icon: 'layout';
+  };
+  attributes: {
+    content: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'defaultHtml';
+        }
+      >;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
   };
 }
 
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
+      'blocks.accordion': BlocksAccordion;
+      'blocks.alert': BlocksAlert;
       'blocks.button-group': BlocksButtonGroup;
       'blocks.collection-feed': BlocksCollectionFeed;
       'blocks.cta-band': BlocksCtaBand;
+      'blocks.downloads': BlocksDownloads;
+      'blocks.embed': BlocksEmbed;
       'blocks.form': BlocksForm;
       'blocks.gallery': BlocksGallery;
       'blocks.hero': BlocksHero;
       'blocks.image-banner': BlocksImageBanner;
       'blocks.info-cards': BlocksInfoCards;
-      'blocks.latest-articles': BlocksLatestArticles;
-      'blocks.latest-events': BlocksLatestEvents;
       'blocks.link-list': BlocksLinkList;
       'blocks.media-embed': BlocksMediaEmbed;
       'blocks.quote': BlocksQuote;
       'blocks.rich-text': BlocksRichText;
       'blocks.section-nav': BlocksSectionNav;
+      'blocks.stats': BlocksStats;
+      'blocks.steps': BlocksSteps;
+      'blocks.tabs': BlocksTabs;
+      'layout.divider': LayoutDivider;
       'layout.section': LayoutSection;
       'layout.section-break': LayoutSectionBreak;
+      'shared.accordion-item': SharedAccordionItem;
+      'shared.announcement': SharedAnnouncement;
       'shared.card': SharedCard;
       'shared.content-item': SharedContentItem;
       'shared.design-options': SharedDesignOptions;
       'shared.detail-item': SharedDetailItem;
+      'shared.file-item': SharedFileItem;
       'shared.hero-slide': SharedHeroSlide;
+      'shared.image': SharedImage;
       'shared.link': SharedLink;
       'shared.link-group': SharedLinkGroup;
+      'shared.nav-child': SharedNavChild;
+      'shared.nav-item': SharedNavItem;
+      'shared.seo': SharedSeo;
+      'shared.stat': SharedStat;
+      'shared.step': SharedStep;
+      'shared.tab-panel': SharedTabPanel;
     }
   }
 }

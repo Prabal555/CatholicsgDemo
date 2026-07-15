@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_nav_children",
+  "info": {
+    "displayName": "Nav Child",
+    "icon": "link",
+    "description": "A second-level dropdown link under a top-level nav item"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "url": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

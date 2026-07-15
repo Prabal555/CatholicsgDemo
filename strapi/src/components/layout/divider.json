@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_layout_dividers",
+  "info": {
+    "displayName": "Divider",
+    "icon": "minus",
+    "description": "A horizontal rule between sections, optionally with a centred icon (e.g. the church motif)"
+  },
+  "options": {},
+  "attributes": {
+    "style": {
+      "type": "enumeration",
+      "enum": ["solid", "dashed", "dotted"],
+      "default": "solid"
+    },
+    "width": {
+      "type": "enumeration",
+      "enum": ["narrow", "default", "wide"],
+      "default": "default"
+    },
+    "icon": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_tab_panels",
+  "info": {
+    "displayName": "Tab Panel",
+    "icon": "layout",
+    "description": "One tab: its label and rich-text panel content"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "content": {
+      "type": "customField",
+      "customField": "plugin::ckeditor5.CKEditor",
+      "options": {
+        "preset": "defaultHtml"
+      }
+    }
+  }
+}

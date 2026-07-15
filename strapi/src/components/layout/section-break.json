@@ -26,10 +26,13 @@
       "type": "string",
       "regex": "^[a-z0-9-]*$"
     },
-    "background": {
-      "type": "enumeration",
-      "enum": ["none", "cream", "brand", "dark"],
-      "default": "none"
+    "backgroundColor": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color"
+    },
+    "transparent": {
+      "type": "boolean",
+      "default": false
     }
   }
 }
